@@ -48,7 +48,7 @@ if ( ! class_exists( 'CWG_Instock_Marketing_Consent' ) ) {
 			// Record the choice on every insert. Guarded by the setting inside,
 			// so nothing is written while the feature is off.
 			add_action( 'cwginstock_after_insert_subscriber', array( $this, 'store_consent' ), 10, 2 );
-			add_action( 'cwginstock_already_subscribed', array( $this, 'update_existing_consent' ), 10, 1 );
+			add_filter( 'cwginstock_already_subscribed_update_preferences', array( $this, 'update_existing_consent' ), 10, 3 );
 
 			if ( $is_enable ) {
 				add_action( 'cwg_instock_after_email_field', array( $this, 'show_consent_frontend' ), 25, 2 );
@@ -129,18 +129,17 @@ if ( ! class_exists( 'CWG_Instock_Marketing_Consent' ) ) {
 		 * @param int    $id        Subscriber post ID.
 		 * @param array  $post_data Submitted data.
 		 * @param string $source    Where the decision came from.
-		 * @return void
+		 * @return bool True when the decision was written.
 		 */
 		private function record_consent( $id, $post_data, $source ) {
 			$options   = get_option( 'cwginstock_marketing_consent_settings' );
 			$is_enable = isset( $options['enable_consent'] ) ? $options['enable_consent'] : false;
 
 			if ( ! $is_enable || (int) $id <= 0 ) {
-				return;
+				return false;
 			}
 
-			$raw     = isset( $post_data['marketing_consent'] ) ? $post_data['marketing_consent'] : '';
-			$granted = in_array( (string) $raw, array( '1', 'true', 'yes', 'on' ), true );
+			$granted = self::is_affirmative( $post_data );
 			$was     = (string) get_post_meta( (int) $id, self::META_KEY, true );
 
 			update_post_meta( (int) $id, self::META_KEY, $granted ? '1' : '0' );
@@ -170,54 +169,81 @@ if ( ! class_exists( 'CWG_Instock_Marketing_Consent' ) ) {
 				 */
 				do_action( 'ppl_bis_marketing_consent_granted', (int) $id );
 			}
+
+			return true;
 		}
 
 		/**
-		 * Record consent for an existing subscriber who re-submitted the form, so
-		 * an already-subscribed person can grant the new consent without creating
-		 * a duplicate waitlist row.
+		 * Whether the submission carries an affirmative marketing-consent choice.
 		 *
 		 * @param array $post_data Submitted data.
-		 * @return void
+		 * @return bool
 		 */
-		public function update_existing_consent( $post_data ) {
+		private static function is_affirmative( $post_data ) {
+			$raw = isset( $post_data['marketing_consent'] ) ? $post_data['marketing_consent'] : '';
+
+			return in_array( (string) $raw, array( '1', 'true', 'yes', 'on' ), true );
+		}
+
+		/**
+		 * Grant consent for an existing subscriber who resubmitted the form, on
+		 * exactly the rows duplicate detection matched, without creating a
+		 * duplicate waitlist row.
+		 *
+		 * This path only ever grants. An unticked or missing box is not a
+		 * withdrawal: the box is unchecked by default on every render, and the
+		 * form sends the same value whether the box was left unticked or was not
+		 * shown at all, so it cannot express an intentional opt-out. A stored
+		 * consent is therefore never lowered here. Marketing consent is withdrawn
+		 * through the marketing platform's own unsubscribe link, and leaving the
+		 * waitlist goes through the normal cancellation path.
+		 *
+		 * @param bool  $updated        Whether a preference was updated so far.
+		 * @param int[] $subscriber_ids Rows matched by is_already_subscribed().
+		 * @param array $post_data      Submitted data.
+		 * @return bool True when at least one matched row was updated.
+		 */
+		public function update_existing_consent( $updated, $subscriber_ids = array(), $post_data = array() ) {
 			$options   = get_option( 'cwginstock_marketing_consent_settings' );
 			$is_enable = isset( $options['enable_consent'] ) ? $options['enable_consent'] : false;
 
-			if ( ! $is_enable ) {
-				return;
+			if ( ! $is_enable || ! is_array( $post_data ) || ! self::is_affirmative( $post_data ) ) {
+				return (bool) $updated;
 			}
 
 			$email = isset( $post_data['user_email'] ) ? sanitize_email( (string) $post_data['user_email'] ) : '';
-			$pid   = isset( $post_data['product_id'] ) ? (int) $post_data['product_id'] : 0;
 
-			if ( '' === $email || $pid <= 0 ) {
-				return;
+			if ( '' === $email ) {
+				return (bool) $updated;
 			}
 
-			$rows = get_posts(
-				array(
-					'post_type'      => 'cwginstocknotifier',
-					'post_status'    => array( 'cwg_subscribed', 'cwg_mailnotsent', 'cwg_mailsent', 'cwg_queued' ),
-					'posts_per_page' => 20,
-					'fields'         => 'ids',
-					// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
-					'meta_query'     => array(
-						array(
-							'key'   => 'cwginstock_subscriber_email',
-							'value' => $email,
-						),
-						array(
-							'key'   => 'cwginstock_pid',
-							'value' => $pid,
-						),
-					),
-				)
-			);
+			$wording = isset( $options['consent_text'] ) ? (string) $options['consent_text'] : '';
 
-			foreach ( $rows as $row_id ) {
-				$this->record_consent( (int) $row_id, $post_data, 'subscribe_form_resubmit' );
+			foreach ( array_unique( array_map( 'intval', (array) $subscriber_ids ) ) as $row_id ) {
+				if ( $row_id <= 0 || 'cwginstocknotifier' !== get_post_type( $row_id ) ) {
+					continue;
+				}
+
+				// Defensive: a matched row must belong to the submitted address.
+				if ( 0 !== strcasecmp( (string) get_post_meta( $row_id, 'cwginstock_subscriber_email', true ), $email ) ) {
+					continue;
+				}
+
+				// Already granted against the current wording: nothing changes, so
+				// the original grant evidence stands and no update is reported.
+				$evidence = get_post_meta( $row_id, self::EVIDENCE_KEY, true );
+				$version  = is_array( $evidence ) && isset( $evidence['text_version'] ) ? (string) $evidence['text_version'] : '';
+
+				if ( '1' === (string) get_post_meta( $row_id, self::META_KEY, true ) && md5( $wording ) === $version ) {
+					continue;
+				}
+
+				if ( $this->record_consent( $row_id, $post_data, 'subscribe_form_resubmit' ) ) {
+					$updated = true;
+				}
 			}
+
+			return (bool) $updated;
 		}
 
 		public function default_values() {

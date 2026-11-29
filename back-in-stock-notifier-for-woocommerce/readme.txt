@@ -5,7 +5,7 @@ Donate link: https://donate.stripe.com/cNi28r1PXfcY1kQawmaMU00
 Requires at least: 5.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 7.5.6
+Stable tag: 7.5.7
 License: GPL-3.0+
 License URI: https://www.gnu.org/licenses/gpl-3.0.txt
 
@@ -283,6 +283,12 @@ The plugin works without any external service. The services below are used only 
 
 == Changelog ==
 Older entries are in changelog.txt, included with the plugin.
+
+= 7.5.7 2026-11-29 =
+* Fix: When an existing subscriber resubmitted the form for a product variation, the marketing consent update looked up the parent product instead of the variation, so it could miss that subscription or update a different one. It now updates exactly the subscription the duplicate check matched, and leaves the parent product and other variations untouched.
+* Fix: When a resubmission updates an existing subscriber's email preference, the form now confirms it with "Your stock alert is already registered. Your email preference has been updated." instead of the red already-subscribed message. The usual message still appears when nothing changed.
+* Change: A resubmission can now only grant marketing consent. Leaving the optional box unticked on a later submission no longer clears a consent given earlier, because an unticked box cannot be told apart from a box that was not shown.
+* Developer: New filter cwginstock_already_subscribed_update_preferences receives the matched subscriber IDs and returns whether a preference was updated. The cwginstock_already_subscribed action now also passes the matched subscriber IDs as a second argument.
 
 = 7.5.6 2026-11-27 =
 * New: Marketing consent is now stored with its evidence, the time it was given, the exact wording and a version of it, and the submission source, so the record is auditable. An existing subscriber can also grant consent on a later submission without creating a duplicate waitlist entry.

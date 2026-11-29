@@ -221,14 +221,55 @@ if ( ! class_exists( 'CWG_Instock_Ajax' ) ) {
 					do_action( 'cwginstocknotifier_double_optin', $post_data );
 				}
 			} else {
+				// The exact rows duplicate detection matched, keyed on the same
+				// effective product or variation ID and status, so a preference
+				// update can only ever touch the subscription being resubmitted.
+				$subscriber_ids = array_values( array_unique( array_map( 'intval', (array) $check_is_already_subscribed ) ) );
+
+				/**
+				 * Let an existing subscriber update an optional preference, such as
+				 * marketing consent, on a resubmission, without creating a
+				 * duplicate waitlist row. Callbacks receive the matched rows and
+				 * return true only when they verifiably changed one of them.
+				 *
+				 * @since 7.5.7
+				 * @param bool  $updated        Whether a preference was updated so far.
+				 * @param int[] $subscriber_ids Rows matched by is_already_subscribed().
+				 * @param array $post_data      Submitted data.
+				 */
+				$preference_updated = (bool) apply_filters( 'cwginstock_already_subscribed_update_preferences', false, $subscriber_ids, $post_data );
+
 				/**
 				 * A resubmission for an email already on this product's waitlist.
-				 * Lets an existing subscriber update an optional choice such as
-				 * marketing consent, without creating a duplicate waitlist row.
 				 *
 				 * @since 7.5.6
+				 * @since 7.5.7 Also passes the matched subscriber IDs.
+				 * @param array $post_data      Submitted data.
+				 * @param int[] $subscriber_ids Rows matched by is_already_subscribed().
 				 */
-				do_action( 'cwginstock_already_subscribed', $post_data );
+				do_action( 'cwginstock_already_subscribed', $post_data, $subscriber_ids );
+
+				if ( $preference_updated ) {
+					$updated_msg = __( 'Your stock alert is already registered. Your email preference has been updated.', 'back-in-stock-notifier-for-woocommerce' );
+					$updated     = "<div class='cwginstocksuccess' style='color:green;'>" . esc_html( $updated_msg ) . '</div>';
+					/**
+					 * Filter the HTML shown when an existing subscriber's preference was updated.
+					 *
+					 * @since 7.5.7
+					 * @param string $updated     Message HTML.
+					 * @param string $updated_msg Plain message.
+					 * @param array  $post_data   Submitted data.
+					 */
+					$updated     = apply_filters( 'cwginstock_preference_updated_html', $updated, $updated_msg, $post_data );
+					$updated_res = array( 'msg' => $updated );
+
+					if ( ! $rest_api ) {
+						wp_send_json( $updated_res, 200 );
+					} else {
+						echo wp_json_encode( $updated_res );
+						die();
+					}
+				}
 
 				$get_option      = get_option( 'cwginstocksettings' );
 				$already_sub_msg = __( 'Seems like you have already subscribed to this product', 'back-in-stock-notifier-for-woocommerce' );
