@@ -2,6 +2,10 @@
 
 Full history. The most recent releases are also listed in readme.txt.
 
+= 7.5.8 2026-12-02 =
+* Fix: Marketing consent is now confirmed only after both the decision and its evidence are read back from the database and match what was submitted. If either save is refused, both are put back as they were, the form shows the usual already-subscribed message instead of "Your email preference has been updated", and no consent-granted signal is sent. A consent can no longer be left in place without its evidence.
+* Fix: Queue recovery now rechecks each entry's current status immediately before it finalizes or sends. An entry cancelled or moved to Trash after recovery selected it keeps that status, instead of being set back to subscribed or to the configured final status.
+
 = 7.5.7 2026-11-29 =
 * Fix: When an existing subscriber resubmitted the form for a product variation, the marketing consent update looked up the parent product instead of the variation, so it could miss that subscription or update a different one. It now updates exactly the subscription the duplicate check matched, and leaves the parent product and other variations untouched.
 * Fix: When a resubmission updates an existing subscriber's email preference, the form now confirms it with "Your stock alert is already registered. Your email preference has been updated." instead of the red already-subscribed message. The usual message still appears when nothing changed.

@@ -230,8 +230,9 @@ if ( ! class_exists( 'CWG_Instock_Queue_Recovery' ) ) {
 
 				// Already used all attempts, finalize and stop retrying.
 				if ( $attempts >= $max ) {
-					$this->finalize( $each_id, $final, $api );
-					$finalized++;
+					if ( $this->finalize( $each_id, $final, $api ) ) {
+						$finalized++;
+					}
 					continue;
 				}
 
@@ -252,11 +253,17 @@ if ( ! class_exists( 'CWG_Instock_Queue_Recovery' ) ) {
 					$to_send[] = $each_id;
 				} elseif ( $attempts >= $max ) {
 					// Last attempt and still cannot send, finalize now.
-					$this->finalize( $each_id, $final, $api );
-					$finalized++;
+					if ( $this->finalize( $each_id, $final, $api ) ) {
+						$finalized++;
+					}
 				}
 				// Otherwise leave it queued and try again after the next interval.
 			}
+
+			// Recheck just before dispatch: an entry cancelled or trashed while this
+			// run was working is dropped here. The send pipeline checks the status
+			// again per entry before it mails.
+			$to_send = array_values( array_filter( $to_send, array( __CLASS__, 'is_still_queued' ) ) );
 
 			if ( ! empty( $to_send ) ) {
 				/**
@@ -285,6 +292,13 @@ if ( ! class_exists( 'CWG_Instock_Queue_Recovery' ) ) {
 		 * @param CWG_Instock_API   $api           API helper instance.
 		 */
 		private function finalize( $subscriber_id, $status, $api ) {
+			// The entry was selected earlier in this run. If it was cancelled,
+			// trashed or otherwise moved on since, that newer state wins and is
+			// never overwritten with the recovery status.
+			if ( ! self::is_still_queued( $subscriber_id ) ) {
+				return false;
+			}
+
 			switch ( $status ) {
 				case 'cwg_subscribed':
 					$api->subscriber_subscribed( $subscriber_id );
@@ -310,6 +324,32 @@ if ( ! class_exists( 'CWG_Instock_Queue_Recovery' ) ) {
 			 * @since 7.3.1
 			 */
 			do_action( 'cwginstock_queue_recovery_finalized', $subscriber_id, $status );
+
+			return true;
+		}
+
+		/**
+		 * Whether an entry is still queued right now, read from the database
+		 * rather than the post cache, so a change made after selection counts.
+		 *
+		 * @param int $subscriber_id Subscriber post id.
+		 * @return bool
+		 */
+		private static function is_still_queued( $subscriber_id ) {
+			global $wpdb;
+
+			clean_post_cache( (int) $subscriber_id );
+
+			// Must see the live status, so no cache.
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$current = $wpdb->get_var(
+				$wpdb->prepare(
+					"SELECT post_status FROM {$wpdb->posts} WHERE ID = %d AND post_type = 'cwginstocknotifier'",
+					(int) $subscriber_id
+				)
+			);
+
+			return 'cwg_queued' === $current;
 		}
 	}
 

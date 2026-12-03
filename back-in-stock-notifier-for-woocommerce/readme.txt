@@ -5,7 +5,7 @@ Donate link: https://donate.stripe.com/cNi28r1PXfcY1kQawmaMU00
 Requires at least: 5.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 7.5.7
+Stable tag: 7.5.8
 License: GPL-3.0+
 License URI: https://www.gnu.org/licenses/gpl-3.0.txt
 
@@ -283,6 +283,10 @@ The plugin works without any external service. The services below are used only 
 
 == Changelog ==
 Older entries are in changelog.txt, included with the plugin.
+
+= 7.5.8 2026-12-02 =
+* Fix: Marketing consent is now confirmed only after both the decision and its evidence are read back from the database and match what was submitted. If either save is refused, both are put back as they were, the form shows the usual already-subscribed message instead of "Your email preference has been updated", and no consent-granted signal is sent. A consent can no longer be left in place without its evidence.
+* Fix: Queue recovery now rechecks each entry's current status immediately before it finalizes or sends. An entry cancelled or moved to Trash after recovery selected it keeps that status, instead of being set back to subscribed or to the configured final status.
 
 = 7.5.7 2026-11-29 =
 * Fix: When an existing subscriber resubmitted the form for a product variation, the marketing consent update looked up the parent product instead of the variation, so it could miss that subscription or update a different one. It now updates exactly the subscription the duplicate check matched, and leaves the parent product and other variations untouched.

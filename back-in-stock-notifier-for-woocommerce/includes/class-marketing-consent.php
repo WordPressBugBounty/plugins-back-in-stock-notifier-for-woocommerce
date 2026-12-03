@@ -139,24 +139,38 @@ if ( ! class_exists( 'CWG_Instock_Marketing_Consent' ) ) {
 				return false;
 			}
 
-			$granted = self::is_affirmative( $post_data );
-			$was     = (string) get_post_meta( (int) $id, self::META_KEY, true );
-
-			update_post_meta( (int) $id, self::META_KEY, $granted ? '1' : '0' );
-
-			$wording = isset( $options['consent_text'] ) ? (string) $options['consent_text'] : '';
-
-			update_post_meta(
-				(int) $id,
-				self::EVIDENCE_KEY,
-				array(
-					'granted'      => $granted ? 1 : 0,
-					'time_gmt'     => gmdate( 'Y-m-d H:i:s' ),
-					'text'         => $wording,
-					'text_version' => md5( $wording ),
-					'source'       => (string) $source,
-				)
+			$id       = (int) $id;
+			$granted  = self::is_affirmative( $post_data );
+			$decision = $granted ? '1' : '0';
+			$wording  = isset( $options['consent_text'] ) ? (string) $options['consent_text'] : '';
+			$evidence = array(
+				'granted'      => $granted ? 1 : 0,
+				'time_gmt'     => gmdate( 'Y-m-d H:i:s' ),
+				'text'         => $wording,
+				'text_version' => md5( $wording ),
+				'source'       => (string) $source,
 			);
+
+			$had_decision = metadata_exists( 'post', $id, self::META_KEY );
+			$had_evidence = metadata_exists( 'post', $id, self::EVIDENCE_KEY );
+			$was          = (string) get_post_meta( $id, self::META_KEY, true );
+			$was_evidence = get_post_meta( $id, self::EVIDENCE_KEY, true );
+
+			// The return values are not trusted: update_post_meta() also returns
+			// false for an unchanged value. What counts is what was stored, so both
+			// values are written and then read back from the database.
+			update_post_meta( $id, self::META_KEY, $decision );
+			update_post_meta( $id, self::EVIDENCE_KEY, $evidence );
+
+			if ( ! self::stored_matches( $id, $decision, $evidence ) ) {
+				// Never leave a decision without matching evidence. Put both back as
+				// they were, so an earlier record stays consistent and a failed save
+				// cannot leave an effective marketing grant behind.
+				self::restore_meta( $id, self::META_KEY, $had_decision, $was );
+				self::restore_meta( $id, self::EVIDENCE_KEY, $had_evidence, $was_evidence );
+
+				return false;
+			}
 
 			// Only on a transition into consent, so add-ons are not nudged on
 			// every save.
@@ -171,6 +185,49 @@ if ( ! class_exists( 'CWG_Instock_Marketing_Consent' ) ) {
 			}
 
 			return true;
+		}
+
+		/**
+		 * Whether the decision and evidence now stored match what was intended.
+		 *
+		 * Reads past the object cache, so a write the database refused is not
+		 * mistaken for a saved one.
+		 *
+		 * @param int    $id       Subscriber post ID.
+		 * @param string $decision Intended decision, '1' or '0'.
+		 * @param array  $evidence Intended evidence.
+		 * @return bool
+		 */
+		private static function stored_matches( $id, $decision, array $evidence ) {
+			wp_cache_delete( $id, 'post_meta' );
+
+			$stored_decision = get_post_meta( $id, self::META_KEY, false );
+			$stored_evidence = get_post_meta( $id, self::EVIDENCE_KEY, false );
+
+			if ( 1 !== count( $stored_decision ) || 1 !== count( $stored_evidence ) ) {
+				return false;
+			}
+
+			return (string) $stored_decision[0] === $decision && $stored_evidence[0] === $evidence;
+		}
+
+		/**
+		 * Put a meta value back to its earlier state after a failed save.
+		 *
+		 * @param int    $id      Subscriber post ID.
+		 * @param string $key     Meta key.
+		 * @param bool   $existed Whether the key existed before the save.
+		 * @param mixed  $value   Earlier value.
+		 * @return void
+		 */
+		private static function restore_meta( $id, $key, $existed, $value ) {
+			if ( $existed ) {
+				update_post_meta( $id, $key, $value );
+			} else {
+				delete_post_meta( $id, $key );
+			}
+
+			wp_cache_delete( $id, 'post_meta' );
 		}
 
 		/**
