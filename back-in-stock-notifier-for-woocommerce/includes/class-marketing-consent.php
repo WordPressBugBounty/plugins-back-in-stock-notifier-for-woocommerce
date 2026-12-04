@@ -157,15 +157,28 @@ if ( ! class_exists( 'CWG_Instock_Marketing_Consent' ) ) {
 			$was_evidence = get_post_meta( $id, self::EVIDENCE_KEY, true );
 
 			// The return values are not trusted: update_post_meta() also returns
-			// false for an unchanged value. What counts is what was stored, so both
-			// values are written and then read back from the database.
-			update_post_meta( $id, self::META_KEY, $decision );
+			// false for an unchanged value. What counts is what was stored, so each
+			// value is read back from the database.
+			//
+			// The evidence is written and confirmed first, and the decision only
+			// after that. A save that fails part way, even when the database also
+			// refuses the rollback, can then at worst leave new evidence beside the
+			// earlier decision. It can never leave a new decision without the
+			// evidence for it, and the add-ons honour consent only when the two
+			// agree.
 			update_post_meta( $id, self::EVIDENCE_KEY, $evidence );
 
+			if ( ! self::stored_evidence_matches( $id, $evidence ) ) {
+				self::restore_meta( $id, self::EVIDENCE_KEY, $had_evidence, $was_evidence );
+
+				return false;
+			}
+
+			update_post_meta( $id, self::META_KEY, $decision );
+
 			if ( ! self::stored_matches( $id, $decision, $evidence ) ) {
-				// Never leave a decision without matching evidence. Put both back as
-				// they were, so an earlier record stays consistent and a failed save
-				// cannot leave an effective marketing grant behind.
+				// Decision first, so a refused evidence restore cannot strand a new
+				// decision. Then the evidence, so the earlier record is whole again.
 				self::restore_meta( $id, self::META_KEY, $had_decision, $was );
 				self::restore_meta( $id, self::EVIDENCE_KEY, $had_evidence, $was_evidence );
 
@@ -199,16 +212,28 @@ if ( ! class_exists( 'CWG_Instock_Marketing_Consent' ) ) {
 		 * @return bool
 		 */
 		private static function stored_matches( $id, $decision, array $evidence ) {
-			wp_cache_delete( $id, 'post_meta' );
-
-			$stored_decision = get_post_meta( $id, self::META_KEY, false );
-			$stored_evidence = get_post_meta( $id, self::EVIDENCE_KEY, false );
-
-			if ( 1 !== count( $stored_decision ) || 1 !== count( $stored_evidence ) ) {
+			if ( ! self::stored_evidence_matches( $id, $evidence ) ) {
 				return false;
 			}
 
-			return (string) $stored_decision[0] === $decision && $stored_evidence[0] === $evidence;
+			$stored_decision = get_post_meta( $id, self::META_KEY, false );
+
+			return 1 === count( $stored_decision ) && (string) $stored_decision[0] === $decision;
+		}
+
+		/**
+		 * Whether the evidence now stored is exactly the intended evidence.
+		 *
+		 * @param int   $id       Subscriber post ID.
+		 * @param array $evidence Intended evidence.
+		 * @return bool
+		 */
+		private static function stored_evidence_matches( $id, array $evidence ) {
+			wp_cache_delete( $id, 'post_meta' );
+
+			$stored_evidence = get_post_meta( $id, self::EVIDENCE_KEY, false );
+
+			return 1 === count( $stored_evidence ) && $stored_evidence[0] === $evidence;
 		}
 
 		/**

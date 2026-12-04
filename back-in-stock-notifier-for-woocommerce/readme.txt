@@ -5,7 +5,7 @@ Donate link: https://donate.stripe.com/cNi28r1PXfcY1kQawmaMU00
 Requires at least: 5.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 7.5.8
+Stable tag: 7.5.9
 License: GPL-3.0+
 License URI: https://www.gnu.org/licenses/gpl-3.0.txt
 
@@ -283,6 +283,10 @@ The plugin works without any external service. The services below are used only 
 
 == Changelog ==
 Older entries are in changelog.txt, included with the plugin.
+
+= 7.5.9 2026-12-04 =
+* Fix: Marketing consent evidence is now written and confirmed before the consent decision. If saving fails part way, even when the database also refuses to undo it, a new consent decision can no longer be left without the evidence for it. At most the new evidence remains beside the earlier decision, and the marketing add-ons honour consent only when the two agree.
+* Fix: Queue recovery now changes a queued entry's status with a single conditional write that applies only while the entry is still queued at that moment. A cancellation or Trash made by another request at any point, including just before the write, always wins. The usual status-change hooks and the cwginstock_queue_recovery_finalized action fire only when recovery really changed the entry.
 
 = 7.5.8 2026-12-02 =
 * Fix: Marketing consent is now confirmed only after both the decision and its evidence are read back from the database and match what was submitted. If either save is refused, both are put back as they were, the form shows the usual already-subscribed message instead of "Your email preference has been updated", and no consent-granted signal is sent. A consent can no longer be left in place without its evidence.

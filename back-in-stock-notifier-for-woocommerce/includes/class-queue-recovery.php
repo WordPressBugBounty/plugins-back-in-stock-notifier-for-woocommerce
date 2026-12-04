@@ -209,7 +209,6 @@ if ( ! class_exists( 'CWG_Instock_Queue_Recovery' ) ) {
 				return;
 			}
 
-			$api        = new CWG_Instock_API();
 			$to_send    = array();
 			$finalized  = 0;
 
@@ -230,7 +229,7 @@ if ( ! class_exists( 'CWG_Instock_Queue_Recovery' ) ) {
 
 				// Already used all attempts, finalize and stop retrying.
 				if ( $attempts >= $max ) {
-					if ( $this->finalize( $each_id, $final, $api ) ) {
+					if ( $this->finalize( $each_id, $final ) ) {
 						$finalized++;
 					}
 					continue;
@@ -253,7 +252,7 @@ if ( ! class_exists( 'CWG_Instock_Queue_Recovery' ) ) {
 					$to_send[] = $each_id;
 				} elseif ( $attempts >= $max ) {
 					// Last attempt and still cannot send, finalize now.
-					if ( $this->finalize( $each_id, $final, $api ) ) {
+					if ( $this->finalize( $each_id, $final ) ) {
 						$finalized++;
 					}
 				}
@@ -287,29 +286,23 @@ if ( ! class_exists( 'CWG_Instock_Queue_Recovery' ) ) {
 		 * Apply the final status to an entry that exhausted its retries and
 		 * clear the recovery tracking meta.
 		 *
-		 * @param int               $subscriber_id Subscriber post id.
-		 * @param string            $status        Final post status.
-		 * @param CWG_Instock_API   $api           API helper instance.
+		 * The change is a compare-and-set in one statement: it applies only
+		 * while the entry is still queued at the moment of the write. A
+		 * cancellation or Trash committed by another request at any point
+		 * after this run selected the entry, including after the last read,
+		 * therefore always wins, and nothing here fires for that entry.
+		 *
+		 * @param int    $subscriber_id Subscriber post id.
+		 * @param string $status        Final post status.
+		 * @return bool True when the entry was moved to the final status.
 		 */
-		private function finalize( $subscriber_id, $status, $api ) {
-			// The entry was selected earlier in this run. If it was cancelled,
-			// trashed or otherwise moved on since, that newer state wins and is
-			// never overwritten with the recovery status.
-			if ( ! self::is_still_queued( $subscriber_id ) ) {
-				return false;
+		private function finalize( $subscriber_id, $status ) {
+			if ( ! in_array( $status, array( 'cwg_subscribed', 'cwg_unsubscribed', 'cwg_mailnotsent' ), true ) ) {
+				$status = 'cwg_mailnotsent';
 			}
 
-			switch ( $status ) {
-				case 'cwg_subscribed':
-					$api->subscriber_subscribed( $subscriber_id );
-					break;
-				case 'cwg_unsubscribed':
-					$api->subscriber_unsubscribed( $subscriber_id );
-					break;
-				case 'cwg_mailnotsent':
-				default:
-					$api->mail_not_sent_status( $subscriber_id );
-					break;
+			if ( ! self::transition_from_queued( (int) $subscriber_id, $status ) ) {
+				return false;
 			}
 
 			// The attempt counter is deliberately kept. Clearing it here would give
@@ -319,11 +312,57 @@ if ( ! class_exists( 'CWG_Instock_Queue_Recovery' ) ) {
 			delete_post_meta( $subscriber_id, self::LAST_META );
 
 			/**
-			 * Fires after a stranded queue entry is finalized.
+			 * Fires after a stranded queue entry is finalized. Only fires when the
+			 * entry really moved from queued to the final status.
 			 *
 			 * @since 7.3.1
 			 */
 			do_action( 'cwginstock_queue_recovery_finalized', $subscriber_id, $status );
+
+			return true;
+		}
+
+		/**
+		 * Move an entry from queued to a new status only if it is still queued
+		 * when the row is written.
+		 *
+		 * The usual status change hooks (transition_post_status and the
+		 * old_to_new and new_post_type actions) fire after a successful change,
+		 * exactly as for a normal status update, so integrations that mirror
+		 * cancellations or count statuses keep working.
+		 *
+		 * @param int    $subscriber_id Subscriber post id.
+		 * @param string $status        New post status.
+		 * @return bool True when this call changed the row.
+		 */
+		private static function transition_from_queued( $subscriber_id, $status ) {
+			global $wpdb;
+
+			// A conditional write is the point, so it cannot go through the cache.
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$changed = $wpdb->query(
+				$wpdb->prepare(
+					"UPDATE {$wpdb->posts}
+					SET post_status = %s, post_modified = %s, post_modified_gmt = %s
+					WHERE ID = %d AND post_type = 'cwginstocknotifier' AND post_status = 'cwg_queued'",
+					$status,
+					current_time( 'mysql' ),
+					current_time( 'mysql', true ),
+					$subscriber_id
+				)
+			);
+
+			if ( 1 !== (int) $changed ) {
+				return false;
+			}
+
+			clean_post_cache( $subscriber_id );
+
+			$post = get_post( $subscriber_id );
+
+			if ( $post instanceof WP_Post ) {
+				wp_transition_post_status( $status, 'cwg_queued', $post );
+			}
 
 			return true;
 		}
