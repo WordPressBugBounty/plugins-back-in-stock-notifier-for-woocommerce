@@ -3,9 +3,9 @@ Contributors: codewoogeek, propluginslab, heyvicky
 Tags: back in stock, waitlist, restock, out of stock, notification
 Donate link: https://donate.stripe.com/cNi28r1PXfcY1kQawmaMU00
 Requires at least: 5.3
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 7.5.9
+Stable tag: 7.5.10
 License: GPL-3.0+
 License URI: https://www.gnu.org/licenses/gpl-3.0.txt
 
@@ -160,6 +160,9 @@ Pro plugins at [propluginslab.io](https://propluginslab.io/product-category/plug
 * [Divisero - Multicurrency](https://propluginslab.io/shop/plugins/pro-plugins/divisero-multicurrency-for-woocommerce/) - Fixed prices per currency, live rates and checkout in every currency.
 * [Fedelto - Points and Rewards](https://propluginslab.io/shop/plugins/pro-plugins/fedelto-points-and-rewards-for-woocommerce/) - Loyalty points, referrals, rewards catalog, missions and badges.
 * [Scontero - Dynamic Pricing](https://propluginslab.io/shop/plugins/pro-plugins/scontero-dynamic-pricing-for-woocommerce/) - Bulk pricing, BOGO, gifts, bundles and cart level discounts.
+* [Gavellero - Auctions](https://propluginslab.io/shop/plugins/pro-plugins/gavellero-auctions-for-woocommerce/) - Timed, reverse and sealed bid auctions with automatic bidding and Buy Now.
+* [Invoicenza - PDF Invoices](https://propluginslab.io/shop/plugins/pro-plugins/invoicenza-pdf-invoices-for-woocommerce/) - Quotes, invoices, credit notes, packing slips and e-invoices.
+* [Reservenza - Booking](https://propluginslab.io/shop/plugins/pro-plugins/reservenza-booking-for-woocommerce/) - Appointments, classes, events, rooms, rentals and tours from one calendar.
 
 == Installation ==
 
@@ -283,6 +286,9 @@ The plugin works without any external service. The services below are used only 
 
 == Changelog ==
 Older entries are in changelog.txt, included with the plugin.
+
+= 7.5.10 2026-12-09 =
+* Tweak: Tested with WordPress 7.2.
 
 = 7.5.9 2026-12-04 =
 * Fix: Marketing consent evidence is now written and confirmed before the consent decision. If saving fails part way, even when the database also refuses to undo it, a new consent decision can no longer be left without the evidence for it. At most the new evidence remains beside the earlier decision, and the marketing add-ons honour consent only when the two agree.
