@@ -2,6 +2,17 @@
 
 Full history. The most recent releases are also listed in readme.txt.
 
+= 7.6.0 2026-12-19 =
+* New: Works alongside WooCommerce's built-in Back in Stock Notifications. When WooCommerce's own signup form is also switched on, shoppers no longer see two forms. A notice asks which form to use, and Back In Stock Notifier is used until you choose. You can change it later under Visibility Settings. Where the form you choose cannot appear, the other one is used, and people already on either waitlist still get their email.
+* Fix: On themes that use WooCommerce's block based product area (Add to Cart + Options), the subscribe form now appears for variable products and follows the chosen variation. When every variation is out of stock, shoppers can pick the one they want to be notified about.
+* Fix: The subscribe form's fields no longer stick out past its edge on some block themes.
+* Fix: With Google reCAPTCHA v2, choosing a different variation unlocked the Subscribe button before the captcha was solved. The button now stays locked until the captcha shown is solved.
+* Fix: When a signup is refused by the security check, for example on a page left open too long, shoppers now see the error message instead of "-1".
+* Developer: New filters cwginstock_hide_subscribe_box, to leave out the form and popup button for a product, and cwginstock_wc_builtin_form_on, to override the detection of WooCommerce's form.
+
+= 7.5.10 2026-12-09 =
+* Tweak: Tested with WordPress 7.2.
+
 = 7.5.9 2026-12-04 =
 * Fix: Marketing consent evidence is now written and confirmed before the consent decision. If saving fails part way, even when the database also refuses to undo it, a new consent decision can no longer be left without the evidence for it. At most the new evidence remains beside the earlier decision, and the marketing add-ons honour consent only when the two agree.
 * Fix: Queue recovery now changes a queued entry's status with a single conditional write that applies only while the entry is still queued at that moment. A cancellation or Trash made by another request at any point, including just before the write, always wins. The usual status-change hooks and the cwginstock_queue_recovery_finalized action fire only when recovery really changed the entry.

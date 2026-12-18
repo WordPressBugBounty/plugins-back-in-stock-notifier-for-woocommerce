@@ -58,3 +58,17 @@ input.cwgstock_phone {
 .cwginstock-panel-body input[type=email] {
 	margin-bottom: 15px;
 }
+/* Block themes do not always set this, and the form's columns rely on it. */
+.cwginstock-subscribe-form,
+.cwginstock-subscribe-form * {
+	box-sizing: border-box;
+}
+
+.cwginstock-block-variations__picker select {
+	display: block;
+	width: 100%;
+	margin-top: 5px;
+	padding: 8px;
+	font: inherit;
+	box-sizing: border-box;
+}

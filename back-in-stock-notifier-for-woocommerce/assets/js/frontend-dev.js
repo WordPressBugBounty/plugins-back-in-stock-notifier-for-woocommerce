@@ -286,20 +286,19 @@ var instock_notifier = {
 			if (cwginstock_recaptcha_enabled == '1') {
 				if (cwginstock_is_v3_recaptcha == 'no') {
 					if (jQuery('#cwg-google-recaptcha').length) {
-						if (cwginstock_googlerecaptcha_widget_id === null) {
-							cwginstock_googlerecaptcha_widget_id = grecaptcha.render(
-								'cwg-google-recaptcha',
-								{
-									'sitekey': cwginstock_recaptcha_site_key,
-									'callback': this.recaptcha_callback,
-								}
-							);
-						} else {
-							grecaptcha.reset(cwginstock_googlerecaptcha_widget_id);
-							this.recaptcha_callback();
-							cwginstock_googlerecaptcha_widget_id = null;
-							instock_notifier.onloadcallback();
+						// Already drawn in this very form, nothing to do.
+						if (jQuery('#cwg-google-recaptcha').children().length) {
+							return;
 						}
+						// The form is replaced on every variation switch, so draw a new
+						// widget. The button stays locked until that one is solved.
+						cwginstock_googlerecaptcha_widget_id = grecaptcha.render(
+							'cwg-google-recaptcha',
+							{
+								'sitekey': cwginstock_recaptcha_site_key,
+								'callback': this.recaptcha_callback,
+							}
+						);
 					}
 				} else {
 					instock_notifier.generate_v3_response();
@@ -345,7 +344,12 @@ var instock_notifier = {
 		if (cwginstock_get_bot_type == 'recaptcha') {
 			if (cwginstock_recaptcha_enabled == '1') {
 				if (cwginstock_is_v3_recaptcha == 'no') {
-					grecaptcha.reset();
+					// Reset the widget on screen, not the first one drawn on the page.
+					if (cwginstock_googlerecaptcha_widget_id !== null) {
+						grecaptcha.reset(cwginstock_googlerecaptcha_widget_id);
+					} else {
+						grecaptcha.reset();
+					}
 					document.getElementsByClassName("cwgstock_button")[0].disabled = true;
 				} else {
 					instock_notifier.generate_v3_response();
@@ -408,7 +412,7 @@ var instock_notifier = {
 						try {
 							// Try parsing JSON if the server returns JSON
 							let parsedResponse = JSON.parse(request.responseText);
-							if (parsedResponse.msg && (parsedResponse.msg !== '-1' || parsedResponse.msg !== -1 )) {
+							if (parsedResponse.msg) {
 								responseMessage = parsedResponse.msg;
 							}
 						} catch (e) {
@@ -417,17 +421,18 @@ var instock_notifier = {
 							console.warn("Failed to parse JSON response, using raw responseText.");
 						}
 
-						// Only display if responseMessage is not '-1'
-						if (responseMessage !== '-1' || responseMessage !== -1 ) {
-							let outputElem = submit_button_obj
-								.closest('.cwginstock-subscribe-form')
-								.find('.cwgstock_output');
-
-							outputElem.fadeIn(2000);
-							outputElem.html(
-								"<div class='cwginstockerror' style='color:red;'>" + responseMessage + "</div>"
-							);
+						// '-1' is WordPress's bare refusal, so show the readable message.
+						if (String(responseMessage) === '-1') {
+							responseMessage = cwginstock_security_error;
 						}
+						let outputElem = submit_button_obj
+							.closest('.cwginstock-subscribe-form')
+							.find('.cwgstock_output');
+
+						outputElem.fadeIn(2000);
+						outputElem.html(
+							"<div class='cwginstockerror' style='color:red;'>" + responseMessage + "</div>"
+						);
 					}
 
 					// jQuery.unblockUI();

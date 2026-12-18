@@ -137,6 +137,19 @@ if ( ! class_exists( 'CWG_Instock_Notifier_Product' ) ) {
 		}
 
 		public function display_subscribe_box( $product, $variation = array(), $display = true ) {
+			/**
+			 * Filter whether to leave out the subscribe form and popup button for
+			 * this product entirely.
+			 *
+			 * @since 7.6.0
+			 * @param bool                       $hide      Hide the form.
+			 * @param WC_Product                 $product   Product.
+			 * @param WC_Product_Variation|array $variation Variation, or an empty array.
+			 */
+			if ( apply_filters( 'cwginstock_hide_subscribe_box', false, $product, $variation ) ) {
+				return '';
+			}
+
 			$get_option           = get_option( 'cwginstocksettings' );
 			$visibility_backorder = isset( $get_option['show_on_backorders'] ) && '1' == $get_option['show_on_backorders'] ? true : false;
 			$stock_status         = $variation ? $variation->get_stock_status() : $product->get_stock_status();

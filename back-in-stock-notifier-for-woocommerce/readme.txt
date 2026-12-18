@@ -5,7 +5,7 @@ Donate link: https://donate.stripe.com/cNi28r1PXfcY1kQawmaMU00
 Requires at least: 5.3
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 7.5.10
+Stable tag: 7.6.0
 License: GPL-3.0+
 License URI: https://www.gnu.org/licenses/gpl-3.0.txt
 
@@ -286,6 +286,14 @@ The plugin works without any external service. The services below are used only 
 
 == Changelog ==
 Older entries are in changelog.txt, included with the plugin.
+
+= 7.6.0 2026-12-19 =
+* New: Works alongside WooCommerce's built-in Back in Stock Notifications. When WooCommerce's own signup form is also switched on, shoppers no longer see two forms. A notice asks which form to use, and Back In Stock Notifier is used until you choose. You can change it later under Visibility Settings. Where the form you choose cannot appear, the other one is used, and people already on either waitlist still get their email.
+* Fix: On themes that use WooCommerce's block based product area (Add to Cart + Options), the subscribe form now appears for variable products and follows the chosen variation. When every variation is out of stock, shoppers can pick the one they want to be notified about.
+* Fix: The subscribe form's fields no longer stick out past its edge on some block themes.
+* Fix: With Google reCAPTCHA v2, choosing a different variation unlocked the Subscribe button before the captcha was solved. The button now stays locked until the captcha shown is solved.
+* Fix: When a signup is refused by the security check, for example on a page left open too long, shoppers now see the error message instead of "-1".
+* Developer: New filters cwginstock_hide_subscribe_box, to leave out the form and popup button for a product, and cwginstock_wc_builtin_form_on, to override the detection of WooCommerce's form.
 
 = 7.5.10 2026-12-09 =
 * Tweak: Tested with WordPress 7.2.
