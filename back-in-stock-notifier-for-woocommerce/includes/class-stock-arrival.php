@@ -67,6 +67,22 @@ if ( ! class_exists( 'CWG_Estimate_Stock_Arrival' ) ) {
 				'show_ui' => true,
 				'show_in_menu' => false,
 				'supports' => array( 'title' ),
+				'capability_type' => 'post',
+				'map_meta_cap' => true,
+				// The menu entry already asks for manage_woocommerce, the screens do too.
+				'capabilities' => array(
+					'edit_posts' => 'manage_woocommerce',
+					'edit_others_posts' => 'manage_woocommerce',
+					'edit_private_posts' => 'manage_woocommerce',
+					'edit_published_posts' => 'manage_woocommerce',
+					'publish_posts' => 'manage_woocommerce',
+					'read_private_posts' => 'manage_woocommerce',
+					'delete_posts' => 'manage_woocommerce',
+					'delete_others_posts' => 'manage_woocommerce',
+					'delete_private_posts' => 'manage_woocommerce',
+					'delete_published_posts' => 'manage_woocommerce',
+					'create_posts' => 'manage_woocommerce',
+				),
 			);
 
 			register_post_type( 'cwginstock_arrival', $args );

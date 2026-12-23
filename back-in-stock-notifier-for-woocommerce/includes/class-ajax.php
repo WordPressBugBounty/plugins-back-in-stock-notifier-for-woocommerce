@@ -40,93 +40,35 @@ if ( ! class_exists( 'CWG_Instock_Ajax' ) ) {
 					'code' => 'cwg_nonce_verify_failed',
 				);
 				// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-				$post_data         = $obj->post_data_validation( $_REQUEST );
+				$post_data         = CWG_Instock_Signup_Guard::clean( $obj->post_data_validation( $_REQUEST ) );
 				$product_id        = $post_data['product_id'];
 				$get_option        = get_option( 'cwginstocksettings' );
-				$check_is_security = isset( $post_data['security'] ) && '' != $post_data['security'] ? 'yes' : 'no';
+				$check_is_security = '' != $post_data['security'] ? 'yes' : 'no';
 				if ( 'no' == $check_is_security ) {
 					// block ajax request as it may be a bot
-					if ( ! $rest_api ) {
-						wp_send_json( $array_error, 403 );
-					} else {
-						return array(
-							'msg'    => $array_error,
-							'status' => 403,
-						);
-					}
+					return $this->refuse( $array_error, $rest_api );
 				}
 
-				if ( 'recaptcha' == CWG_Instock_Bot_Protection::get_bot_protection_type() ) {
-					$check_is_recaptcha_enabled    = isset( $get_option['enable_recaptcha'] ) && '1' == $get_option['enable_recaptcha'] ? '1' : '2';
-					$check_recaptcha_server_verify = isset( $get_option['enable_recaptcha_verify'] ) && '1' == $get_option['enable_recaptcha_verify'] ? '1' : '2';
-					$check_secret_key              = CWG_Instock_Bot_Protection::get_secret_key() != '' ? CWG_Instock_Bot_Protection::get_secret_key() : '2';
-					// if it is recaptcha ignore nonce and try verify recaptcha from google(avoid something went wrong error cause because of mainly from cache)
-					if ( '2' == $check_is_recaptcha_enabled || ( '1' == $check_is_recaptcha_enabled && ( ! CWG_Instock_Bot_Protection::is_recaptcha_v3() ) && '2' == $check_recaptcha_server_verify ) ) {
-						if ( ( $perform_security && ( ! ( check_ajax_referer( 'codewoogeek-product_id-' . $product_id, 'security', false ) ) && ! wp_verify_nonce( $post_data['security'], 'codewoogeek-product_id-' . $product_id ) ) ) ) {
-							if ( ! $rest_api ) {
-								wp_send_json( $array_error, 403 );
-							} else {
-								return array(
-									'msg'    => $array_error,
-									'status' => 403,
-								);
-							}
-						}
-					} elseif ( '1' == $check_is_recaptcha_enabled && ( ( ! CWG_Instock_Bot_Protection::is_recaptcha_v3() && '1' == $check_recaptcha_server_verify ) || CWG_Instock_Bot_Protection::is_recaptcha_v3() ) && '2' != $check_secret_key ) {
-						$verify_gresponse = $this->verify_recaptcha_client_response( $post_data, $get_option );
-						if ( is_wp_error( $verify_gresponse ) ) {
-							if ( ! $rest_api ) {
-								wp_send_json( $array_error, 403 );
-							} else {
-								return array(
-									'msg'    => $array_error,
-									'status' => 403,
-								);
-							}
-						} else {
-							$gresponse_body   = json_decode( wp_remote_retrieve_body( $verify_gresponse ) );
-							$gresponse_status = is_object( $gresponse_body ) && ! empty( $gresponse_body->success );
-							if ( ! $gresponse_status ) {
-								if ( ! $rest_api ) {
-									wp_send_json( $array_error, 403 );
-								} else {
-									return array(
-										'msg'    => $array_error,
-										'status' => 403,
-									);
-								}
-							}
-						}
+				// The account is always the one that is logged in, never a posted value.
+				$post_data['user_id'] = get_current_user_id();
+
+				// With a captcha that is checked on the server the nonce is ignored, because
+				// a cached page can carry an old one. In every other case, including a captcha
+				// that is only half set up, the nonce has to be valid.
+				if ( CWG_Instock_Bot_Protection::is_verified_on_server() ) {
+					if ( ! $this->is_captcha_solved( $post_data, $get_option ) ) {
+						return $this->refuse( $array_error, $rest_api );
 					}
-				} else {
-					// turnstile in future any other new bot protection can be listed as else if
-					$check_is_turnstile_enabled = CWG_Instock_Bot_Protection::is_turnstile_enabled();
-					if ( '1' == $check_is_turnstile_enabled ) {
-						$verify_tresponse = $this->verify_turnstile_client_response( $post_data, $get_option );
-						if ( is_wp_error( $verify_tresponse ) ) {
-							if ( ! $rest_api ) {
-								wp_send_json( $array_error, 403 );
-							} else {
-								return array(
-									'msg'    => $array_error,
-									'status' => 403,
-								);
-							}
-						} else {
-							$tresponse_body   = json_decode( wp_remote_retrieve_body( $verify_tresponse ) );
-							$tresponse_status = is_object( $tresponse_body ) && ! empty( $tresponse_body->success );
-							if ( ! $tresponse_status ) {
-								if ( ! $rest_api ) {
-									wp_send_json( $array_error, 403 );
-								} else {
-									return array(
-										'msg'    => $array_error,
-										'status' => 403,
-									);
-								}
-							}
-						}
-					}
+				} elseif ( $perform_security && ! check_ajax_referer( 'codewoogeek-product_id-' . $product_id, 'security', false ) && ! wp_verify_nonce( $post_data['security'], 'codewoogeek-product_id-' . $product_id ) ) {
+					return $this->refuse( $array_error, $rest_api );
+				}
+
+				if ( ! CWG_Instock_API::can_sign_up_for( $product_id, $post_data['variation_id'] ) ) {
+					return $this->refuse( array( 'msg' => __( 'This product is not available for stock alerts.', 'back-in-stock-notifier-for-woocommerce' ) ), $rest_api );
+				}
+
+				if ( ! CWG_Instock_Signup_Guard::is_name_allowed( $post_data['subscriber_name'] ) ) {
+					return $this->refuse( array( 'msg' => __( 'Please enter your name without a web address.', 'back-in-stock-notifier-for-woocommerce' ) ), $rest_api );
 				}
 
 				// validate email address in php level
@@ -143,6 +85,10 @@ if ( ! class_exists( 'CWG_Instock_Ajax' ) ) {
 					$get_option        = get_option( 'cwginstocksettings' );
 					$email_valid_error = isset( $get_option['invalid_email_error'] ) && '' != $get_option['invalid_email_error'] ? $get_option['invalid_email_error'] : __( 'Please Enter Valid Email Address', 'back-in-stock-notifier-for-woocommerce' );
 					wp_send_json( array( 'msg' => $email_valid_error ), 403 );
+				}
+
+				if ( CWG_Instock_Signup_Guard::is_limit_reached( $post_data['user_email'] ) ) {
+					return $this->refuse( array( 'msg' => __( 'Too many signups in a short time. Please try again in an hour.', 'back-in-stock-notifier-for-woocommerce' ) ), $rest_api );
 				}
 
 				/**
@@ -171,6 +117,48 @@ if ( ! class_exists( 'CWG_Instock_Ajax' ) ) {
 				}
 			}
 			die();
+		}
+
+		/**
+		 * Refuse a signup: ends an AJAX request, or returns the response data for
+		 * the REST route. The form shows the message of a 403 response.
+		 *
+		 * @since 7.6.1
+		 * @param array $data     Response data.
+		 * @param bool  $rest_api Whether this is the REST route.
+		 * @return array
+		 */
+		private function refuse( $data, $rest_api ) {
+			if ( ! $rest_api ) {
+				wp_send_json( $data, 403 );
+			}
+
+			return array(
+				'msg'    => $data,
+				'status' => 403,
+			);
+		}
+
+		/**
+		 * Ask the captcha service whether the submitted answer is right.
+		 *
+		 * @since 7.6.1
+		 * @param array $post_data Submitted data.
+		 * @param array $options   Plugin settings.
+		 * @return bool
+		 */
+		private function is_captcha_solved( $post_data, $options ) {
+			if ( 'recaptcha' == CWG_Instock_Bot_Protection::get_bot_protection_type() ) {
+				$response = $this->verify_recaptcha_client_response( $post_data, $options );
+			} else {
+				$response = $this->verify_turnstile_client_response( $post_data, $options );
+			}
+			if ( is_wp_error( $response ) ) {
+				return false;
+			}
+			$body = json_decode( wp_remote_retrieve_body( $response ) );
+
+			return is_object( $body ) && ! empty( $body->success );
 		}
 
 		public function perform_action_on_ajax_data( $post_data, $rest_api ) {
@@ -444,7 +432,7 @@ if ( ! class_exists( 'CWG_Instock_Ajax' ) ) {
 					} else {
 						$gresponse_body   = json_decode( wp_remote_retrieve_body( $verify_gresponse ) );
 						$gresponse_status = is_object( $gresponse_body ) && ! empty( $gresponse_body->success );
-						if ( ! $gresponse_status ) {
+						if ( ! $gresponse_status || ! $this->can_open_popup() ) {
 							esc_html_e( 'Unable to verify details, please try again after some time', 'back-in-stock-notifier-for-woocommerce' );
 						} else {
 							echo do_shortcode( $this->subscribe_form_shortcode( $_POST ) );
@@ -453,10 +441,28 @@ if ( ! class_exists( 'CWG_Instock_Ajax' ) ) {
 				} else {
 					esc_html_e( 'Unable to verify details, please try again after some time', 'back-in-stock-notifier-for-woocommerce' );
 				}
+			} elseif ( ! $this->can_open_popup() ) {
+				esc_html_e( 'Unable to verify details, please try again after some time', 'back-in-stock-notifier-for-woocommerce' );
 			} else {
 				echo do_shortcode( $this->subscribe_form_shortcode( $_POST ) );
 			}
 			die();
+		}
+
+		/**
+		 * Whether the visitor may open the signup popup for the requested product.
+		 *
+		 * @since 7.6.1
+		 * @return bool
+		 */
+		private function can_open_popup() {
+			// Called after the request was verified, and only reads two IDs.
+			// phpcs:disable WordPress.Security.NonceVerification.Missing
+			$product_id   = isset( $_POST['product_id'] ) ? absint( wp_unslash( $_POST['product_id'] ) ) : 0;
+			$variation_id = isset( $_POST['variation_id'] ) ? absint( wp_unslash( $_POST['variation_id'] ) ) : 0;
+			// phpcs:enable WordPress.Security.NonceVerification.Missing
+
+			return CWG_Instock_API::can_sign_up_for( $product_id, $variation_id );
 		}
 
 		private function subscribe_form_shortcode( $post ) {

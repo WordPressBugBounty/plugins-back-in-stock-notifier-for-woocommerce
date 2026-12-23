@@ -1381,6 +1381,7 @@ if (! class_exists('CWG_Instock_Settings')) {
 						}
 					}
 				}
+				$input = CWG_Instock_Bot_Protection::keep_masked_secrets($input);
 			}
 
 			return $input;

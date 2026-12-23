@@ -5,7 +5,7 @@ Donate link: https://donate.stripe.com/cNi28r1PXfcY1kQawmaMU00
 Requires at least: 5.3
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 7.6.0
+Stable tag: 7.6.1
 License: GPL-3.0+
 License URI: https://www.gnu.org/licenses/gpl-3.0.txt
 
@@ -286,6 +286,16 @@ The plugin works without any external service. The services below are used only 
 
 == Changelog ==
 Older entries are in changelog.txt, included with the plugin.
+
+= 7.6.1 2026-12-23 =
+* Security: Only shop managers and administrators can now open the subscriber list and the Estimate Stock Arrival entries, and use their bulk actions. Before, staff accounts with lower rights, such as contributors and authors, could see subscriber email addresses, send stock emails and change other content of the site. Please update.
+* Security: A signup is now always linked to the customer who is logged in. Before, a visitor could link a signup to another customer's account, which could show that customer's name in an email.
+* Security: Signups are only accepted for products the visitor can open. Before, the name of a draft or private product could appear in an email. Products hidden from the catalogue still work.
+* Security: When the settings of Google reCAPTCHA or Turnstile are only half finished, the form's normal security check is used again. Before, signups were not checked at all in that case. A notice on the plugin's screens tells you what is missing.
+* Security: The name in a signup can no longer contain a web address and is limited to 60 characters, and the number of signups per hour is limited: 100 from one visitor address and 20 for one email address. This stops misuse of your store's emails.
+* Security: Captcha secret keys are masked on the settings page. Leave the masked value as it is to keep the saved key.
+* Fix: The WordPress tools to export and erase personal data (Tools menu) now find back in stock subscriptions. Before, they found none, so nothing was exported or erased. If you handled such a request earlier, please run it again. An erased subscription no longer counts as waiting.
+* Developer: New filters cwginstock_signup_limits, cwginstock_signup_visitor_address, cwginstock_can_sign_up_for_product and cwginstock_is_name_allowed, and new action cwginstock_subscriber_personal_data_erased.
 
 = 7.6.0 2026-12-19 =
 * New: Works alongside WooCommerce's built-in Back in Stock Notifications. When WooCommerce's own signup form is also switched on, shoppers no longer see two forms. A notice asks which form to use, and Back In Stock Notifier is used until you choose. You can change it later under Visibility Settings. Where the form you choose cannot appear, the other one is used, and people already on either waitlist still get their email.

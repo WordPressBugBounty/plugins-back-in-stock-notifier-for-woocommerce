@@ -177,7 +177,24 @@ if ( ! class_exists( 'CWG_Instock_API' ) ) {
 			return $get_posts;
 		}
 
+		/**
+		 * Whether an ID belongs to a subscriber entry. The status methods below
+		 * only ever write to those, never to a product, page or post.
+		 *
+		 * @since 7.6.1
+		 * @param int $id Post ID.
+		 * @return bool
+		 */
+		public static function is_subscriber( $id ) {
+			$id = absint( $id );
+			return $id > 0 && 'cwginstocknotifier' === get_post_type( $id );
+		}
+
 		public function update_subscriber( $subscriber_id, $status ) {
+			if ( ! self::is_subscriber( $subscriber_id ) ) {
+				return 0;
+			}
+
 			$args = array(
 				'ID' => $subscriber_id,
 				'post_type' => 'cwginstocknotifier',
@@ -188,6 +205,10 @@ if ( ! class_exists( 'CWG_Instock_API' ) ) {
 		}
 
 		public function subscriber_subscribed( $subscribe_id ) {
+			if ( ! self::is_subscriber( $subscribe_id ) ) {
+				return 0;
+			}
+
 			$args = array(
 				'ID' => $subscribe_id,
 				'post_type' => 'cwginstocknotifier',
@@ -198,6 +219,10 @@ if ( ! class_exists( 'CWG_Instock_API' ) ) {
 		}
 
 		public function subscriber_unsubscribed( $subscribe_id ) {
+			if ( ! self::is_subscriber( $subscribe_id ) ) {
+				return 0;
+			}
+
 			$args = array(
 				'ID' => $subscribe_id,
 				'post_type' => 'cwginstocknotifier',
@@ -209,7 +234,7 @@ if ( ! class_exists( 'CWG_Instock_API' ) ) {
 
 		public function mail_sent_status( $subscribe_id ) {
 			$subscriber_id = absint( $subscribe_id );
-			if ( ! $subscriber_id ) {
+			if ( ! self::is_subscriber( $subscriber_id ) ) {
 				return false;
 			}
 
@@ -229,6 +254,10 @@ if ( ! class_exists( 'CWG_Instock_API' ) ) {
 		}
 
 		public function mail_not_sent_status( $subscribe_id ) {
+			if ( ! self::is_subscriber( $subscribe_id ) ) {
+				return 0;
+			}
+
 			$args = array(
 				'ID' => $subscribe_id,
 				'post_type' => 'cwginstocknotifier',
@@ -236,6 +265,59 @@ if ( ! class_exists( 'CWG_Instock_API' ) ) {
 			);
 			$id   = wp_update_post( $args );
 			return $id;
+		}
+
+		/**
+		 * Whether the current visitor may sign up for this product.
+		 *
+		 * The product has to be one the visitor can open, so drafts, scheduled
+		 * and private products are refused, while products that are only hidden
+		 * from the catalogue still work. A variation has to belong to the
+		 * product. Stock is not looked at here.
+		 *
+		 * @since 7.6.1
+		 * @param int $product_id   Product ID, or the ID of a variation listed on its own.
+		 * @param int $variation_id Variation ID, 0 for none.
+		 * @return bool
+		 */
+		public static function can_sign_up_for( $product_id, $variation_id = 0 ) {
+			$product_id   = absint( $product_id );
+			$variation_id = absint( $variation_id );
+			$product      = $product_id ? wc_get_product( $product_id ) : false;
+			$allowed      = $product && self::is_product_open( $product );
+
+			if ( $allowed && $product->is_type( 'variation' ) ) {
+				$parent  = wc_get_product( $product->get_parent_id() );
+				$allowed = $parent && self::is_product_open( $parent );
+			}
+
+			if ( $allowed && $variation_id > 0 && $variation_id !== $product_id ) {
+				$variation = wc_get_product( $variation_id );
+				$allowed   = $variation && (int) $variation->get_parent_id() === $product_id && self::is_product_open( $variation );
+			}
+
+			/**
+			 * Filter whether a visitor may sign up for a product.
+			 *
+			 * @since 7.6.1
+			 * @param bool $allowed      Whether the signup is accepted.
+			 * @param int  $product_id   Product ID.
+			 * @param int  $variation_id Variation ID, 0 for none.
+			 */
+			return (bool) apply_filters( 'cwginstock_can_sign_up_for_product', $allowed, $product_id, $variation_id );
+		}
+
+		/**
+		 * Whether a product is published, or readable for the current user, such
+		 * as a private product for a shop manager.
+		 *
+		 * @param WC_Product $product Product or variation.
+		 * @return bool
+		 */
+		private static function is_product_open( $product ) {
+			$status = get_post_status_object( $product->get_status() );
+
+			return ( $status && $status->public ) || current_user_can( 'read_post', $product->get_id() );
 		}
 
 		public function display_product_name( $id ) {

@@ -17,6 +17,8 @@ var cwginstock_recaptcha_secret_present = cwginstock.recaptcha_secret_present;
 // Turnstile Captcha
 var cwginstock_turnstile_enabled = cwginstock.enable_turnstile;
 var cwginstock_turnstile_site_key = cwginstock.turnstile_site_key;
+// Without a secret key the server cannot check the captcha, so the form keeps its normal token.
+var cwginstock_turnstile_secret_present = cwginstock.turnstile_secret_present;
 
 var cwginstock_is_iagree = cwginstock.is_iagree_enable;
 var cwginstock_iagree_error = cwginstock.iagree_error;
@@ -45,9 +47,9 @@ function cwginstock_recaptcha_callback(response) {
 
 function cwginstock_turnstile_callback(response) {
 	document.getElementsByClassName("cwgstock_button")[0].disabled = false;
-	// if (recaptcha_verify_enabled == '1' && recaptcha_secret_present == 'yes') {
-	document.getElementsByClassName("cwg-security")[0].value = response;
-	// }
+	if (cwginstock_turnstile_secret_present != 'no') {
+		document.getElementsByClassName("cwg-security")[0].value = response;
+	}
 }
 
 function cwgdetectTurnstileByHiddenInput(timeout = 4000) {
@@ -159,7 +161,9 @@ var instock_notifier = {
 						function (token) {
 							var hasClass = document.getElementsByClassName("cwg-security");
 							if (hasClass.length > 0) {
-								document.getElementsByClassName("cwg-security")[0].value = token;
+								if (cwginstock_recaptcha_secret_present != 'no') {
+									document.getElementsByClassName("cwg-security")[0].value = token;
+								}
 								document.getElementsByClassName("cwgstock_button")[0].disabled = false;
 								cwginstock_gtoken = token;
 							}
@@ -276,9 +280,9 @@ var instock_notifier = {
 		var hasClass = document.getElementsByClassName("cwg-security");
 		if (hasClass.length > 0) {
 			document.getElementsByClassName("cwgstock_button")[0].disabled = false;
-			// if (recaptcha_verify_enabled == '1' && recaptcha_secret_present == 'yes') {
-			document.getElementsByClassName("cwg-security")[0].value = response;
-			// }
+			if (cwginstock_turnstile_secret_present != 'no') {
+				document.getElementsByClassName("cwg-security")[0].value = response;
+			}
 		}
 	},
 	onloadcallback: function () {

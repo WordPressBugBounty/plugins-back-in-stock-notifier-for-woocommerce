@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-3.0+.
 msgid ""
 msgstr ""
-"Project-Id-Version: Back In Stock Notifier for WooCommerce | WooCommerce Waitlist Pro 7.5.2\n"
+"Project-Id-Version: Back In Stock Notifier for WooCommerce | WooCommerce Waitlist Pro 7.6.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/back-in-stock-notifier-for-woocommerce\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-05T05:36:15+00:00\n"
+"POT-Creation-Date: 2026-12-23T09:38:02+01:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: back-in-stock-notifier-for-woocommerce\n"
@@ -39,52 +39,53 @@ msgstr ""
 msgid "https://propluginslab.io"
 msgstr ""
 
-#: cwginstocknotifier.php:278
+#: cwginstocknotifier.php:282
 #: includes/admin/class-settings.php:608
 #: includes/admin/class-settings.php:1337
 msgid "Name cannot be empty"
 msgstr ""
 
-#: cwginstocknotifier.php:279
+#: cwginstocknotifier.php:283
 #: includes/class-quantity-field.php:83
 msgid "Quantity cannot be empty"
 msgstr ""
 
-#: cwginstocknotifier.php:280
+#: cwginstocknotifier.php:284
 #: includes/admin/class-settings.php:1327
 msgid "Email Address cannot be empty"
 msgstr ""
 
-#: cwginstocknotifier.php:281
-#: includes/class-ajax.php:144
+#: cwginstocknotifier.php:285
+#: includes/class-ajax.php:86
 msgid "Please Enter Valid Email Address"
 msgstr ""
 
-#: cwginstocknotifier.php:284
+#: cwginstocknotifier.php:288
 msgid "Phone Number cannot be empty"
 msgstr ""
 
-#: cwginstocknotifier.php:285
+#: cwginstocknotifier.php:289
 #: includes/admin/class-settings.php:633
 #: includes/admin/class-settings.php:1338
 msgid "Please enter valid Phone Number"
 msgstr ""
 
-#: cwginstocknotifier.php:286
+#: cwginstocknotifier.php:290
 #: includes/admin/class-settings.php:642
 msgid "Phone Number too short"
 msgstr ""
 
-#: cwginstocknotifier.php:287
+#: cwginstocknotifier.php:291
 #: includes/admin/class-settings.php:651
 msgid "Phone Number too long"
 msgstr ""
 
-#: cwginstocknotifier.php:303
+#: cwginstocknotifier.php:307
 msgid "Close"
 msgstr ""
 
-#: cwginstocknotifier.php:306
+#: cwginstocknotifier.php:310
+#: includes/class-ajax.php:406
 msgid "Something went wrong, please try after sometime"
 msgstr ""
 
@@ -215,78 +216,78 @@ msgstr ""
 msgid "No Subscriber found in Trash"
 msgstr ""
 
-#: includes/admin/class-post-type.php:143
+#: includes/admin/class-post-type.php:157
 msgctxt "post"
 msgid "Mail Sent"
 msgstr ""
 
 #. translators: %s: count
-#: includes/admin/class-post-type.php:149
+#: includes/admin/class-post-type.php:163
 #, php-format
 msgid "Mail Sent <span class=\"count\">(%s)</span>"
 msgid_plural "Mail Sent <span class=\"count\">(%s)</span>"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/class-post-type.php:156
+#: includes/admin/class-post-type.php:170
 msgctxt "post"
 msgid "Failed"
 msgstr ""
 
 #. translators: %s: count
-#: includes/admin/class-post-type.php:162
+#: includes/admin/class-post-type.php:176
 #, php-format
 msgid "Failed <span class=\"count\">(%s)</span>"
 msgid_plural "Failed <span class=\"count\">(%s)</span>"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/class-post-type.php:169
+#: includes/admin/class-post-type.php:183
 msgctxt "post"
 msgid "Subscribed"
 msgstr ""
 
 #. translators: %s: count
-#: includes/admin/class-post-type.php:175
+#: includes/admin/class-post-type.php:189
 #, php-format
 msgid "Subscribed <span class=\"count\">(%s)</span>"
 msgid_plural "Subscribed <span class=\"count\">(%s)</span>"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/class-post-type.php:182
+#: includes/admin/class-post-type.php:196
 msgctxt "post"
 msgid "Unsubscribed"
 msgstr ""
 
 #. translators: %s: count
-#: includes/admin/class-post-type.php:188
+#: includes/admin/class-post-type.php:202
 #, php-format
 msgid "Unsubscribed <span class=\"count\">(%s)</span>"
 msgid_plural "Unsubscribed <span class=\"count\">(%s)</span>"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/class-post-type.php:195
+#: includes/admin/class-post-type.php:209
 msgctxt "post"
 msgid "Purchased"
 msgstr ""
 
 #. translators: %s: count
-#: includes/admin/class-post-type.php:201
+#: includes/admin/class-post-type.php:215
 #, php-format
 msgid "Purchased <span class=\"count\">(%s)</span>"
 msgid_plural "Purchased <span class=\"count\">(%s)</span>"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/class-post-type.php:208
+#: includes/admin/class-post-type.php:222
 msgctxt "post"
 msgid "Queued"
 msgstr ""
 
 #. translators: %s: count
-#: includes/admin/class-post-type.php:214
+#: includes/admin/class-post-type.php:228
 #, php-format
 msgid "Queued <span class=\"count\">(%s)</span>"
 msgid_plural "Queued <span class=\"count\">(%s)</span>"
@@ -294,235 +295,235 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: number of new subscribers, 2: human readable time such as "2 hours"
-#: includes/admin/class-post-type.php:342
+#: includes/admin/class-post-type.php:356
 #, php-format
 msgid "%1$s new subscriber joined since your last visit, about %2$s ago."
 msgid_plural "%1$s new subscribers joined since your last visit, about %2$s ago."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/class-post-type.php:353
+#: includes/admin/class-post-type.php:367
 msgid "Review subscribers"
 msgstr ""
 
 #. translators: %s: exact date and time of the previous visit
-#: includes/admin/class-post-type.php:356
+#: includes/admin/class-post-type.php:370
 #, php-format
 msgid "Your last visit: %s"
 msgstr ""
 
-#: includes/admin/class-post-type.php:370
+#: includes/admin/class-post-type.php:384
 msgid "Avatar"
 msgstr ""
 
-#: includes/admin/class-post-type.php:371
+#: includes/admin/class-post-type.php:385
 msgid "Email"
 msgstr ""
 
-#: includes/admin/class-post-type.php:372
+#: includes/admin/class-post-type.php:386
 #: includes/admin/class-status.php:20
 msgid "Status"
 msgstr ""
 
-#: includes/admin/class-post-type.php:373
+#: includes/admin/class-post-type.php:387
 #: includes/functions.php:242
 msgid "Product"
 msgstr ""
 
-#: includes/admin/class-post-type.php:374
+#: includes/admin/class-post-type.php:388
 msgid "Registered User"
 msgstr ""
 
-#: includes/admin/class-post-type.php:375
-#: includes/admin/class-post-type.php:484
+#: includes/admin/class-post-type.php:389
+#: includes/admin/class-post-type.php:498
 msgid "Subscribed on"
 msgstr ""
 
-#: includes/admin/class-post-type.php:376
+#: includes/admin/class-post-type.php:390
 msgid "Mail Sent on "
 msgstr ""
 
-#: includes/admin/class-post-type.php:416
+#: includes/admin/class-post-type.php:430
 msgid "In Stock"
 msgstr ""
 
-#: includes/admin/class-post-type.php:417
+#: includes/admin/class-post-type.php:431
 msgid "Out of Stock"
 msgstr ""
 
-#: includes/admin/class-post-type.php:418
+#: includes/admin/class-post-type.php:432
 msgid "On Backorder"
 msgstr ""
 
-#: includes/admin/class-post-type.php:423
+#: includes/admin/class-post-type.php:437
 msgid "Current Stock Status:"
 msgstr ""
 
-#: includes/admin/class-post-type.php:426
+#: includes/admin/class-post-type.php:440
 msgid "Available Quantity:"
 msgstr ""
 
 #. translators: %d is the id of deleted product.
-#: includes/admin/class-post-type.php:433
+#: includes/admin/class-post-type.php:447
 #, php-format
 msgid "Product #%d (deleted or not exists)"
 msgstr ""
 
-#: includes/admin/class-post-type.php:443
+#: includes/admin/class-post-type.php:457
 msgid "Yes"
 msgstr ""
 
-#: includes/admin/class-post-type.php:445
+#: includes/admin/class-post-type.php:459
 msgid "No"
 msgstr ""
 
-#: includes/admin/class-post-type.php:469
+#: includes/admin/class-post-type.php:483
 msgid "---"
 msgstr ""
 
-#: includes/admin/class-post-type.php:510
+#: includes/admin/class-post-type.php:524
 msgid "Subscribed"
 msgstr ""
 
-#: includes/admin/class-post-type.php:514
+#: includes/admin/class-post-type.php:528
 msgid "Mail Sent"
 msgstr ""
 
-#: includes/admin/class-post-type.php:518
+#: includes/admin/class-post-type.php:532
 #: includes/admin/class-settings.php:1257
 msgid "Unsubscribed"
 msgstr ""
 
-#: includes/admin/class-post-type.php:522
+#: includes/admin/class-post-type.php:536
 msgid "Purchased"
 msgstr ""
 
-#: includes/admin/class-post-type.php:526
+#: includes/admin/class-post-type.php:540
 msgid "Failed"
 msgstr ""
 
-#: includes/admin/class-post-type.php:530
+#: includes/admin/class-post-type.php:544
 msgid "Waiting for Confirmation"
 msgstr ""
 
-#: includes/admin/class-post-type.php:534
+#: includes/admin/class-post-type.php:548
 msgid "Queued"
 msgstr ""
 
-#: includes/admin/class-post-type.php:558
+#: includes/admin/class-post-type.php:572
 msgid "ID:"
 msgstr ""
 
-#: includes/admin/class-post-type.php:574
+#: includes/admin/class-post-type.php:588
 msgid "Send Instock Mail"
 msgstr ""
 
-#: includes/admin/class-post-type.php:599
+#: includes/admin/class-post-type.php:613
 msgid "View Subscribers"
 msgstr ""
 
-#: includes/admin/class-post-type.php:663
-#: includes/admin/class-post-type.php:1193
+#: includes/admin/class-post-type.php:677
+#: includes/admin/class-post-type.php:1217
 msgid "Instock mail sent to {email_id} successfully"
 msgstr ""
 
-#: includes/admin/class-post-type.php:666
+#: includes/admin/class-post-type.php:680
 msgid "Note: no SMTP plugin detected, so delivery depends on your server mail configuration. If the email does not arrive, configure an SMTP plugin."
 msgstr ""
 
-#: includes/admin/class-post-type.php:685
+#: includes/admin/class-post-type.php:699
 msgid "Instock mail was not sent because the \"Back In Stock - Product Available\" email notification is disabled. Enable it under WooCommerce → Settings → Emails."
 msgstr ""
 
-#: includes/admin/class-post-type.php:695
-#: includes/admin/class-post-type.php:1205
+#: includes/admin/class-post-type.php:709
+#: includes/admin/class-post-type.php:1229
 msgid "Unable to send Instock mail to this {email_id}"
 msgstr ""
 
-#: includes/admin/class-post-type.php:708
-#: includes/admin/class-post-type.php:1213
+#: includes/admin/class-post-type.php:722
+#: includes/admin/class-post-type.php:1237
 msgid "Unable to send Instock mail to this {email_id} as stock product does not exists/deleted !!!"
 msgstr ""
 
-#: includes/admin/class-post-type.php:723
+#: includes/admin/class-post-type.php:737
 msgid "Security check failed. The link may have expired, please reload the Subscribers page and try again."
 msgstr ""
 
-#: includes/admin/class-post-type.php:777
+#: includes/admin/class-post-type.php:791
 msgid "Change status to Mail Sent"
 msgstr ""
 
-#: includes/admin/class-post-type.php:778
+#: includes/admin/class-post-type.php:792
 msgid "Change status to Subscribed"
 msgstr ""
 
-#: includes/admin/class-post-type.php:779
+#: includes/admin/class-post-type.php:793
 msgid "Change status to Unsubscribed"
 msgstr ""
 
-#: includes/admin/class-post-type.php:780
+#: includes/admin/class-post-type.php:794
 msgid "Send Email"
 msgstr ""
 
-#: includes/admin/class-post-type.php:825
+#: includes/admin/class-post-type.php:849
 msgid "Filter by products"
 msgstr ""
 
-#: includes/admin/class-post-type.php:865
+#: includes/admin/class-post-type.php:889
 msgid "Filter by product category"
 msgstr ""
 
-#: includes/admin/class-post-type.php:950
+#: includes/admin/class-post-type.php:974
 msgid "Filter by stock status"
 msgstr ""
 
-#: includes/admin/class-post-type.php:966
+#: includes/admin/class-post-type.php:990
 msgid "In stock"
 msgstr ""
 
-#: includes/admin/class-post-type.php:967
+#: includes/admin/class-post-type.php:991
 msgid "In stock but below notification threshold"
 msgstr ""
 
-#: includes/admin/class-post-type.php:968
+#: includes/admin/class-post-type.php:992
 msgid "Out of stock"
 msgstr ""
 
-#: includes/admin/class-post-type.php:969
+#: includes/admin/class-post-type.php:993
 msgid "On backorder"
 msgstr ""
 
-#: includes/admin/class-post-type.php:970
+#: includes/admin/class-post-type.php:994
 msgid "Product deleted / not found"
 msgstr ""
 
 #. translators: %s:
-#: includes/admin/class-post-type.php:1113
+#: includes/admin/class-post-type.php:1137
 #, php-format
 msgid "%s - Data(s) Manually marked status to Mail Sent"
 msgstr ""
 
 #. translators: %s:
-#: includes/admin/class-post-type.php:1139
+#: includes/admin/class-post-type.php:1163
 #, php-format
 msgid "%s - Data(s) Manually marked status to Subscribed"
 msgstr ""
 
 #. translators: %s: count
-#: includes/admin/class-post-type.php:1165
+#: includes/admin/class-post-type.php:1189
 #, php-format
 msgid "%s - Data(s) Manually marked status to Unsubscribed"
 msgstr ""
 
-#: includes/admin/class-post-type.php:1221
+#: includes/admin/class-post-type.php:1245
 msgid "Bulk Email: "
 msgstr ""
 
-#: includes/admin/class-post-type.php:1228
+#: includes/admin/class-post-type.php:1252
 msgid "Note: no SMTP plugin detected, so delivery depends on your server mail configuration."
 msgstr ""
 
-#: includes/admin/class-post-type.php:1249
+#: includes/admin/class-post-type.php:1273
 msgid "Subscribers Count"
 msgstr ""
 
@@ -1219,7 +1220,7 @@ msgstr ""
 
 #: includes/admin/class-settings.php:258
 #: includes/admin/class-settings.php:1324
-#: includes/frontend/class-product.php:243
+#: includes/frontend/class-product.php:256
 msgid "Your Name"
 msgstr ""
 
@@ -1268,7 +1269,7 @@ msgid "Hide Read more button in catalog page(shop/category)"
 msgstr ""
 
 #: includes/admin/class-settings.php:436
-#: includes/class-stock-arrival.php:165
+#: includes/class-stock-arrival.php:181
 msgid "Select Products"
 msgstr ""
 
@@ -1644,13 +1645,13 @@ msgid "Email when stock available"
 msgstr ""
 
 #: includes/admin/class-settings.php:1325
-#: includes/frontend/class-product.php:244
+#: includes/frontend/class-product.php:257
 msgid "Your Email Address"
 msgstr ""
 
 #: includes/admin/class-settings.php:1326
 #: includes/class-popup.php:27
-#: includes/frontend/class-product.php:245
+#: includes/frontend/class-product.php:258
 msgid "Subscribe Now"
 msgstr ""
 
@@ -1670,12 +1671,12 @@ msgid "Product {product_name} is back in stock"
 msgstr ""
 
 #: includes/admin/class-settings.php:1335
-#: includes/class-ajax.php:154
+#: includes/class-ajax.php:100
 msgid "You have successfully subscribed, we will inform you when this product back in stock"
 msgstr ""
 
 #: includes/admin/class-settings.php:1336
-#: includes/class-ajax.php:225
+#: includes/class-ajax.php:263
 msgid "Seems like you have already subscribed to this product"
 msgstr ""
 
@@ -1788,9 +1789,10 @@ msgid "Settings UI changed successfully"
 msgstr ""
 
 #: includes/admin/class-status.php:416
-#: includes/class-ajax.php:382
-#: includes/class-ajax.php:387
-#: includes/class-ajax.php:393
+#: includes/class-ajax.php:431
+#: includes/class-ajax.php:436
+#: includes/class-ajax.php:442
+#: includes/class-ajax.php:445
 msgid "Unable to verify details, please try again after some time"
 msgstr ""
 
@@ -1804,6 +1806,22 @@ msgstr ""
 
 #: includes/admin/class-status.php:465
 msgid "All subscription posts and related data deleted successfully."
+msgstr ""
+
+#: includes/class-ajax.php:67
+msgid "This product is not available for stock alerts."
+msgstr ""
+
+#: includes/class-ajax.php:71
+msgid "Please enter your name without a web address."
+msgstr ""
+
+#: includes/class-ajax.php:91
+msgid "Too many signups in a short time. Please try again in an hour."
+msgstr ""
+
+#: includes/class-ajax.php:241
+msgid "Your stock alert is already registered. Your email preference has been updated."
 msgstr ""
 
 #. translators: 1: product name, 2: subscriber id
@@ -1828,115 +1846,135 @@ msgstr ""
 msgid "After a certain number of days, delete subscribers from the following statuses: MAIL SENT, UNSUBSCRIBED, and PURCHASED"
 msgstr ""
 
-#: includes/class-bot-protection.php:114
+#: includes/class-bot-protection.php:115
 msgid "Bot Protection"
 msgstr ""
 
-#: includes/class-bot-protection.php:115
+#: includes/class-bot-protection.php:116
 msgid "Bot Protection through"
 msgstr ""
 
-#: includes/class-bot-protection.php:117
+#: includes/class-bot-protection.php:118
 msgid "Enable Google reCAPTCHA in Subscribe Form"
 msgstr ""
 
-#: includes/class-bot-protection.php:118
+#: includes/class-bot-protection.php:119
 msgid "Select Google reCAPTCHA version"
 msgstr ""
 
-#: includes/class-bot-protection.php:119
+#: includes/class-bot-protection.php:120
 msgid "Google reCAPTCHA v2 Site Key"
 msgstr ""
 
-#: includes/class-bot-protection.php:120
+#: includes/class-bot-protection.php:121
 msgid "Verify Google reCAPTCHA response in Server Side - this will ignore nonce validation"
 msgstr ""
 
-#: includes/class-bot-protection.php:121
+#: includes/class-bot-protection.php:122
 msgid "Google reCAPTCHA v2 Secret Key(this is required when you want to verify reCAPTCHA response in server side)"
 msgstr ""
 
-#: includes/class-bot-protection.php:124
+#: includes/class-bot-protection.php:125
 msgid "Google reCAPTCHA v3 Site Key"
 msgstr ""
 
-#: includes/class-bot-protection.php:125
+#: includes/class-bot-protection.php:126
 msgid "Google reCAPTCHA v3 Secret Key"
 msgstr ""
 
-#: includes/class-bot-protection.php:126
+#: includes/class-bot-protection.php:127
 msgid "Hide Google v3 reCAPTCHA badge in website"
 msgstr ""
 
-#: includes/class-bot-protection.php:129
+#: includes/class-bot-protection.php:130
 msgid "Enable Turnstile in Subscribe Form"
 msgstr ""
 
-#: includes/class-bot-protection.php:130
+#: includes/class-bot-protection.php:131
 msgid "Turnstile Site Key"
 msgstr ""
 
-#: includes/class-bot-protection.php:131
+#: includes/class-bot-protection.php:132
 msgid "Turnstile Secret Key"
 msgstr ""
 
-#: includes/class-bot-protection.php:139
+#: includes/class-bot-protection.php:140
 msgid "Google reCAPTCHA"
 msgstr ""
 
-#: includes/class-bot-protection.php:142
+#: includes/class-bot-protection.php:143
 msgid "Turnstile"
 msgstr ""
 
-#: includes/class-bot-protection.php:151
+#: includes/class-bot-protection.php:152
 msgid "Add Google reCAPTCHA to the Subscribe Form - Check this link for more information: https://www.google.com/recaptcha/ about Google reCAPTCHA. Or add Cloudflare Turnstile Captcha to the Subscribe Form - check this link for more information: https://www.cloudflare.com/products/turnstile/"
 msgstr ""
 
-#: includes/class-bot-protection.php:152
+#: includes/class-bot-protection.php:153
 msgid "Additionally, enabling Bot Protection via either \"Google reCAPTCHA\" or \"Turnstile\" will resolve the \"Something went wrong, please try again after some time\" error.<br><i>Note: Server-side validation is required for Google reCAPTCHA v2 and Turnstile to ensure proper functionality and security of the Bot Protection mechanism.</i>"
 msgstr ""
 
-#: includes/class-bot-protection.php:162
+#: includes/class-bot-protection.php:163
 msgid "Select this option to enable reCAPTCHA in Subscribe Form(site key required for this option)"
 msgstr ""
 
-#: includes/class-bot-protection.php:173
+#: includes/class-bot-protection.php:174
 msgid "v2"
 msgstr ""
 
-#: includes/class-bot-protection.php:176
+#: includes/class-bot-protection.php:177
 msgid "v3"
 msgstr ""
 
-#: includes/class-bot-protection.php:188
+#: includes/class-bot-protection.php:189
 msgid "By Default this option is unchecked means reCAPTCHA verified in client side and WP Nonce Verification in server side, if you check this option then reCAPTCHA Verification can take place in both Client/Server Side(validate again client reCAPTCHA response) and ignore WP Nonce"
 msgstr ""
 
-#: includes/class-bot-protection.php:209
+#: includes/class-bot-protection.php:210
 msgid "reCAPTCHA Secret Key required only when you enabled this option - 'Verify reCAPTCHA response in Server Side', otherwise it is optional"
 msgstr ""
 
-#: includes/class-bot-protection.php:318
+#: includes/class-bot-protection.php:323
+msgid "Turnstile is selected, but \"Enable Turnstile in Subscribe Form\" is not ticked, so the form has no captcha."
+msgstr ""
+
+#: includes/class-bot-protection.php:326
+msgid "Turnstile is switched on, but the site key or the secret key is missing, so it cannot check signups."
+msgstr ""
+
+#: includes/class-bot-protection.php:336
+msgid "Google reCAPTCHA is switched on, but the site key or the secret key of the selected version is missing, so it cannot check signups."
+msgstr ""
+
+#: includes/class-bot-protection.php:357
+msgid "Bot protection is not finished."
+msgstr ""
+
+#: includes/class-bot-protection.php:360
+msgid "Open the settings"
+msgstr ""
+
+#: includes/class-bot-protection.php:423
 msgid "This site is protected by reCAPTCHA and the Google"
 msgstr ""
 
-#: includes/class-bot-protection.php:320
+#: includes/class-bot-protection.php:425
 msgid "Privacy Policy"
 msgstr ""
 
-#: includes/class-bot-protection.php:321
+#: includes/class-bot-protection.php:426
 msgid "and"
 msgstr ""
 
-#: includes/class-bot-protection.php:323
+#: includes/class-bot-protection.php:428
 msgid "Terms of Service"
 msgstr ""
 
-#: includes/class-bot-protection.php:324
+#: includes/class-bot-protection.php:429
 msgid "apply."
 msgstr ""
 
-#: includes/class-bot-protection.php:338
+#: includes/class-bot-protection.php:443
 msgid "Select this option to enable Turnstile in Subscribe Form(site key required for this option)"
 msgstr ""
 
@@ -1948,12 +1986,20 @@ msgstr ""
 msgid "Copy Subscription Mail Message"
 msgstr ""
 
-#: includes/class-copy-mailer.php:29
+#: includes/class-copy-mailer.php:25
+msgid "Copy Subscription Mail Reply-To"
+msgstr ""
+
+#: includes/class-copy-mailer.php:30
 msgid "{subscriber_name} has subscribed to {product_name}"
 msgstr ""
 
-#: includes/class-copy-mailer.php:38
+#: includes/class-copy-mailer.php:39
 msgid "Subscription Info:<br> {subscriber_name} <br> {subscriber_email} <br> {product_name}"
+msgstr ""
+
+#: includes/class-copy-mailer.php:53
+msgid "Optional. Reply-To address for the admin copy email. Enter {subscriber_email} to have your replies go to the subscriber. Leave blank to keep the default Reply-To."
 msgstr ""
 
 #: includes/class-core.php:128
@@ -2029,6 +2075,26 @@ msgstr ""
 msgid "Hello {subscriber_name},<br/><br/>Good news! {product_name} is now back in stock. You can view it here: {product_link} or add it directly to your cart: {cart_link}. We only have limited stock available, so please act quickly. Thanks for subscribing with {shopname}."
 msgstr ""
 
+#: includes/class-marketing-consent.php:63
+msgid "Marketing Consent Checkbox in Subscribe Form"
+msgstr ""
+
+#: includes/class-marketing-consent.php:64
+msgid "Enable Marketing Consent in Subscribe Form"
+msgstr ""
+
+#: includes/class-marketing-consent.php:65
+msgid "Text for Marketing Consent - this will appear next to the checkbox frontend"
+msgstr ""
+
+#: includes/class-marketing-consent.php:69
+msgid "An optional, unchecked marketing-consent checkbox, separate from the I Agree checkbox. When a visitor ticks it the subscriber is recorded as having given marketing consent, which the marketing-platform add-ons require before adding them to an audience. It never blocks the stock alert."
+msgstr ""
+
+#: includes/class-marketing-consent.php:76
+msgid "Select this option to show an unchecked marketing-consent checkbox in the subscribe form."
+msgstr ""
+
 #: includes/class-privacy-checkbox.php:32
 msgid "I Agree Checkbox in Subscribe Form"
 msgstr ""
@@ -2059,9 +2125,13 @@ msgctxt "GDPR Privacy"
 msgid "Back In Stock Notifier"
 msgstr ""
 
-#: includes/class-privacy.php:49
+#: includes/class-privacy.php:99
 msgctxt "GDPR privacy"
 msgid "Back In Stock Notifier Lists"
+msgstr ""
+
+#: includes/class-privacy.php:124
+msgid "Some back in stock subscriptions could not be erased."
 msgstr ""
 
 #: includes/class-quantity-field.php:31
@@ -2210,11 +2280,17 @@ msgstr ""
 msgid "You cannot delete data other than Subscribers"
 msgstr ""
 
+#. translators: %s: number of signups
+#: includes/class-signup-guard.php:200
+#, php-format
+msgid "More than %s stock alert signups arrived from one address within an hour, so further ones from there were refused for the rest of that hour. This is usually a bot. If your shop is behind a proxy or CDN, all visitors can seem to come from one address: ask your host to pass on the real visitor address, or change the limit with the cwginstock_signup_limits filter."
+msgstr ""
+
 #: includes/class-stock-arrival-settings.php:15
 #: includes/class-stock-arrival.php:40
 #: includes/class-stock-arrival.php:41
 #: includes/class-stock-arrival.php:51
-#: includes/class-stock-arrival.php:139
+#: includes/class-stock-arrival.php:155
 msgid "Estimate Stock Arrival"
 msgstr ""
 
@@ -2326,41 +2402,41 @@ msgstr ""
 msgid "No Data found in Trash"
 msgstr ""
 
-#: includes/class-stock-arrival.php:77
+#: includes/class-stock-arrival.php:93
 msgid "Product(s)"
 msgstr ""
 
-#: includes/class-stock-arrival.php:78
-#: includes/class-stock-arrival.php:185
-#: includes/class-stock-arrival.php:238
+#: includes/class-stock-arrival.php:94
+#: includes/class-stock-arrival.php:201
+#: includes/class-stock-arrival.php:254
 msgid "Estimated Stock Arrival Date"
 msgstr ""
 
-#: includes/class-stock-arrival.php:79
+#: includes/class-stock-arrival.php:95
 msgid "Estimated Stock Arrival Message"
 msgstr ""
 
-#: includes/class-stock-arrival.php:161
+#: includes/class-stock-arrival.php:177
 msgid "Select Product(s)"
 msgstr ""
 
-#: includes/class-stock-arrival.php:196
+#: includes/class-stock-arrival.php:212
 msgid "Estimate Stock Message"
 msgstr ""
 
-#: includes/class-stock-arrival.php:234
+#: includes/class-stock-arrival.php:250
 msgid "Search Products"
 msgstr ""
 
-#: includes/class-stock-arrival.php:242
+#: includes/class-stock-arrival.php:258
 msgid "Stock Message"
 msgstr ""
 
-#: includes/class-stock-arrival.php:334
+#: includes/class-stock-arrival.php:350
 msgid "Days"
 msgstr ""
 
-#: includes/class-stock-arrival.php:334
+#: includes/class-stock-arrival.php:350
 msgid "Day"
 msgstr ""
 
@@ -2541,6 +2617,50 @@ msgstr ""
 msgid "Enable this option to automatically trash the subscriber(s) associated with a product or variation when they are deleted"
 msgstr ""
 
+#: includes/class-wc-builtin-form.php:193
+msgid "Signup form to use"
+msgstr ""
+
+#: includes/class-wc-builtin-form.php:210
+msgid "Back In Stock Notifier"
+msgstr ""
+
+#: includes/class-wc-builtin-form.php:211
+msgid "WooCommerce built-in form"
+msgstr ""
+
+#: includes/class-wc-builtin-form.php:222
+msgid "WooCommerce includes its own back in stock form. Choose which one shoppers see, so they never see two. Where the form you choose cannot appear, the other one is used. People already on either waitlist still get their email."
+msgstr ""
+
+#: includes/class-wc-builtin-form.php:245
+msgid "You chose Back In Stock Notifier as your signup form, so WooCommerce's form is hidden on your product pages. Emails to people already signed up here are still sent."
+msgstr ""
+
+#: includes/class-wc-builtin-form.php:246
+msgid "Use WooCommerce's form instead"
+msgstr ""
+
+#: includes/class-wc-builtin-form.php:259
+msgid "Choose your back in stock signup form"
+msgstr ""
+
+#: includes/class-wc-builtin-form.php:260
+msgid "WooCommerce's built-in back in stock form is switched on as well as Back In Stock Notifier. To avoid showing shoppers two forms, only the Back In Stock Notifier form is shown for now. People already on either waitlist still get their email, whichever you choose."
+msgstr ""
+
+#: includes/class-wc-builtin-form.php:262
+msgid "Keep Back In Stock Notifier"
+msgstr ""
+
+#: includes/class-wc-builtin-form.php:263
+msgid "Use WooCommerce's form"
+msgstr ""
+
+#: includes/class-wc-builtin-form.php:303
+msgid "You do not have permission to perform this action."
+msgstr ""
+
 #: includes/emails/class-wc-email-bis-instock.php:60
 msgid "Back In Stock - Product Available"
 msgstr ""
@@ -2641,6 +2761,14 @@ msgstr ""
 
 #: includes/emails/class-wc-email-bis-subscription.php:117
 msgid "Hello {subscriber_name},<br/><br/>Thank you for subscribing to {product_name} (#{product_id}). We will send an update to {subscriber_email} as soon as this item is back in stock. You can review the product here: {product_link}.<br/><br/>Thanks for shopping with {shopname}."
+msgstr ""
+
+#: includes/frontend/class-block-product.php:162
+msgid "Choose an option to be notified about"
+msgstr ""
+
+#: includes/frontend/class-block-product.php:165
+msgid "Choose an option"
 msgstr ""
 
 #: includes/functions.php:96

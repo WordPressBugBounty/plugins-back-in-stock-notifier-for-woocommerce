@@ -21,6 +21,7 @@ if ( ! class_exists( 'CWG_Instock_Bot_Protection' ) ) {
 			add_action( 'cwginstock_register_settings', array( $this, 'add_settings_field' ), 150 );
 			add_filter( 'cwginstock_localization_array', array( $this, 'add_localize_data' ) );
 			add_action( 'cwginstock_after_submit_button', array( $this, 'google_credit' ), 10, 2 );
+			add_action( 'admin_notices', array( $this, 'show_setup_notice' ) );
 		}
 
 		public function add_captcha_to_subscribe_form( $product_id, $variation_id ) {
@@ -204,7 +205,7 @@ if ( ! class_exists( 'CWG_Instock_Bot_Protection' ) ) {
 			?>
 			<input type='text' class="cwg_google_recaptcha cwg_instock_recaptcha_v2" style='width: 400px;'
 				name='cwginstocksettings[recaptcha_secret_key]'
-				value='<?php echo wp_kses_post( isset( $options['recaptcha_secret_key'] ) ? $options['recaptcha_secret_key'] : '' ); ?>' />
+				value='<?php echo esc_attr( self::mask_secret( isset( $options['recaptcha_secret_key'] ) ? $options['recaptcha_secret_key'] : '' ) ); ?>' autocomplete='off' />
 			<p><i>
 					<?php esc_html_e( "reCAPTCHA Secret Key required only when you enabled this option - 'Verify reCAPTCHA response in Server Side', otherwise it is optional", 'back-in-stock-notifier-for-woocommerce' ); ?>
 				</i></p>
@@ -225,7 +226,7 @@ if ( ! class_exists( 'CWG_Instock_Bot_Protection' ) ) {
 			?>
 			<input type='text' class="cwg_google_recaptcha cwg_instock_recaptcha_v3" style='width: 400px;'
 				name='cwginstocksettings[recaptcha_v3_secret_key]'
-				value='<?php echo wp_kses_post( isset( $options['recaptcha_v3_secret_key'] ) ? $options['recaptcha_v3_secret_key'] : '' ); ?>' />
+				value='<?php echo esc_attr( self::mask_secret( isset( $options['recaptcha_v3_secret_key'] ) ? $options['recaptcha_v3_secret_key'] : '' ) ); ?>' autocomplete='off' />
 			<?php
 		}
 
@@ -291,6 +292,108 @@ if ( ! class_exists( 'CWG_Instock_Bot_Protection' ) ) {
 			return $secret_key;
 		}
 
+		/**
+		 * Whether signups are checked with the captcha service on the server.
+		 * When this is false the normal form token has to be valid instead.
+		 *
+		 * @since 7.6.1
+		 * @return bool
+		 */
+		public static function is_verified_on_server() {
+			if ( 'turnstile' == self::get_bot_protection_type() ) {
+				return '1' == self::is_turnstile_enabled() && '' != self::get_turnstile_secret_key();
+			}
+			$options = get_option( 'cwginstocksettings' );
+			$verify  = self::is_recaptcha_v3() || ( isset( $options['enable_recaptcha_verify'] ) && '1' == $options['enable_recaptcha_verify'] );
+
+			return '1' == self::is_recaptcha_enabled() && $verify && '' != self::get_secret_key();
+		}
+
+		/**
+		 * What is missing in the bot protection settings, empty when nothing is.
+		 *
+		 * @since 7.6.1
+		 * @return string
+		 */
+		public function get_setup_problem() {
+			$options = get_option( 'cwginstocksettings' );
+
+			if ( 'turnstile' == self::get_bot_protection_type() ) {
+				if ( '1' != self::is_turnstile_enabled() ) {
+					return __( 'Turnstile is selected, but "Enable Turnstile in Subscribe Form" is not ticked, so the form has no captcha.', 'back-in-stock-notifier-for-woocommerce' );
+				}
+				if ( '' == self::get_turnstile_site_key() || '' == self::get_turnstile_secret_key() ) {
+					return __( 'Turnstile is switched on, but the site key or the secret key is missing, so it cannot check signups.', 'back-in-stock-notifier-for-woocommerce' );
+				}
+				return '';
+			}
+
+			if ( '1' != self::is_recaptcha_enabled() ) {
+				return '';
+			}
+			$needs_secret = self::is_recaptcha_v3() || ( isset( $options['enable_recaptcha_verify'] ) && '1' == $options['enable_recaptcha_verify'] );
+			if ( '' == $this->get_site_key() || ( $needs_secret && '' == self::get_secret_key() ) ) {
+				return __( 'Google reCAPTCHA is switched on, but the site key or the secret key of the selected version is missing, so it cannot check signups.', 'back-in-stock-notifier-for-woocommerce' );
+			}
+			return '';
+		}
+
+		/**
+		 * Tell the store owner about half finished bot protection settings, on
+		 * this plugin's own screens.
+		 *
+		 * @since 7.6.1
+		 */
+		public function show_setup_notice() {
+			if ( ! CWG_Instock_Signup_Guard::is_plugin_screen() ) {
+				return;
+			}
+			$problem = $this->get_setup_problem();
+			if ( '' === $problem ) {
+				return;
+			}
+			printf(
+				'<div class="notice notice-warning"><p><strong>%s</strong> %s <a href="%s">%s</a></p></div>',
+				esc_html__( 'Bot protection is not finished.', 'back-in-stock-notifier-for-woocommerce' ),
+				esc_html( $problem ),
+				esc_url( admin_url( 'edit.php?post_type=cwginstocknotifier&page=cwg-instock-mailer' ) ),
+				esc_html__( 'Open the settings', 'back-in-stock-notifier-for-woocommerce' )
+			);
+		}
+
+		/**
+		 * A saved secret key as shown in the settings: only its last characters.
+		 *
+		 * @since 7.6.1
+		 * @param string $secret Saved key.
+		 * @return string
+		 */
+		public static function mask_secret( $secret ) {
+			$secret = (string) $secret;
+			if ( '' === $secret ) {
+				return '';
+			}
+			return str_repeat( '*', 12 ) . ( strlen( $secret ) > 12 ? substr( $secret, -4 ) : '' );
+		}
+
+		/**
+		 * Keep the saved secret keys when the settings form sends back the masked
+		 * value. An empty field still removes the key.
+		 *
+		 * @since 7.6.1
+		 * @param array $input Submitted settings.
+		 * @return array
+		 */
+		public static function keep_masked_secrets( $input ) {
+			$options = get_option( 'cwginstocksettings' );
+			foreach ( array( 'recaptcha_secret_key', 'recaptcha_v3_secret_key', 'turnstile_secret_key' ) as $key ) {
+				if ( isset( $input[ $key ] ) && is_string( $input[ $key ] ) && 0 === strpos( $input[ $key ], str_repeat( '*', 12 ) ) ) {
+					$input[ $key ] = isset( $options[ $key ] ) ? $options[ $key ] : '';
+				}
+			}
+			return $input;
+		}
+
 		public function add_localize_data( $already_loaded ) {
 			$options                                    = get_option( 'cwginstocksettings' );
 			$already_loaded['get_bot_type']             = self::get_bot_protection_type();
@@ -302,6 +405,8 @@ if ( ! class_exists( 'CWG_Instock_Bot_Protection' ) ) {
 			// turnstile
 			$already_loaded['enable_turnstile']   = self::is_turnstile_enabled();
 			$already_loaded['turnstile_site_key'] = self::get_turnstile_site_key();
+			// Without a secret key the form keeps its normal token.
+			$already_loaded['turnstile_secret_present'] = self::get_turnstile_secret_key() != '' ? 'yes' : 'no';
 			return $already_loaded;
 		}
 
@@ -352,7 +457,7 @@ if ( ! class_exists( 'CWG_Instock_Bot_Protection' ) ) {
 			$options = get_option( 'cwginstocksettings' );
 			?>
 			<input type='text' class="cwg_instock_turnstile" style='width: 400px;' name='cwginstocksettings[turnstile_secret_key]'
-				value='<?php echo esc_attr( isset( $options['turnstile_secret_key'] ) ? $options['turnstile_secret_key'] : '' ); ?>' />
+				value='<?php echo esc_attr( self::mask_secret( isset( $options['turnstile_secret_key'] ) ? $options['turnstile_secret_key'] : '' ) ); ?>' autocomplete='off' />
 
 			<?php
 		}
