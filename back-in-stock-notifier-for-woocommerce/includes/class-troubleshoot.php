@@ -220,12 +220,10 @@ if ( ! class_exists( 'CWG_Instock_Troubleshoot' ) ) {
 			$new_recurrence = isset( $new_value['delete_sub_cron_recurrence'] ) ? $new_value['delete_sub_cron_recurrence'] : 'every_5_minutes';
 
 			if ( $old_recurrence !== $new_recurrence ) {
-				// Recurrence has changed, so update the scheduled action
-				$time_to_set = $this->get_third_party_cron_interval_seconds( $new_recurrence );
-				as_unschedule_all_actions( 'cwg_delete_subscribers' );
-				if ( ! as_next_scheduled_action( 'cwg_delete_subscribers' ) ) {
-					as_schedule_recurring_action( time(), $time_to_set, 'cwg_delete_subscribers' );
-				}
+				// Scheduling lives in CWG_Instock_Auto_Delete::maybe_schedule(),
+				// which runs on the next request and picks up the new recurrence
+				// as well as Auto Delete being turned on or off.
+				delete_transient( 'cwginstock_auto_delete_verified' );
 			}
 		}
 

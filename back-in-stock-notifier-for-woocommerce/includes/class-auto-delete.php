@@ -6,11 +6,81 @@ if ( ! class_exists( 'CWG_Instock_Auto_Delete' ) ) {
 
 	class CWG_Instock_Auto_Delete {
 
+		const AS_HOOK = 'cwg_delete_subscribers';
+
+		const INTERVAL_OPTION = 'cwginstock_auto_delete_interval';
+
+		const VERIFY_TRANSIENT = 'cwginstock_auto_delete_verified';
+
 		public function __construct() {
 			register_activation_hook( CWGINSTOCK_FILE, array( $this, 'register_schedule' ) );
 			add_action( 'cwginstock_register_settings', array( $this, 'add_settings_field' ), 200 );
-			add_action( 'cwg_delete_subscribers', array( $this, 'generate_get_subscribers' ) );
+			add_action( self::AS_HOOK, array( $this, 'generate_get_subscribers' ) );
 			add_action( 'before_delete_post', array( $this, 'delete_post_before' ), 10, 1 );
+			add_action( 'init', array( $this, 'maybe_schedule' ), 20 );
+		}
+
+		public static function is_enabled() {
+			$options = get_option( 'cwginstocksettings' );
+			return isset( $options['enable_auto_delete'] ) && '1' == $options['enable_auto_delete'];
+		}
+
+		/**
+		 * Keep the auto delete task in line with the settings. It only exists
+		 * while Auto Delete is enabled, runs at the recurrence chosen under
+		 * Troubleshoot Settings, and is recreated if it goes missing.
+		 *
+		 * @since 7.6.2
+		 */
+		public function maybe_schedule() {
+			if ( ! function_exists( 'as_schedule_recurring_action' ) ) {
+				return;
+			}
+
+			$scheduled = (int) get_option( self::INTERVAL_OPTION, 0 );
+
+			if ( ! self::is_enabled() ) {
+				if ( $scheduled ) {
+					self::unschedule();
+					return;
+				}
+				// Earlier versions scheduled the task even with Auto Delete off.
+				// Look for one twice a day rather than on every request.
+				if ( get_transient( self::VERIFY_TRANSIENT ) ) {
+					return;
+				}
+				set_transient( self::VERIFY_TRANSIENT, 1, 12 * HOUR_IN_SECONDS );
+				if ( as_next_scheduled_action( self::AS_HOOK ) ) {
+					as_unschedule_all_actions( self::AS_HOOK );
+				}
+				return;
+			}
+
+			$options  = get_option( 'cwginstocksettings' );
+			$interval = CWG_Instock_Troubleshoot::recurrence_to_seconds( isset( $options['delete_sub_cron_recurrence'] ) ? $options['delete_sub_cron_recurrence'] : 'every_5_minutes' );
+
+			if ( $scheduled === $interval ) {
+				// Confirm the task still exists twice a day rather than on every request.
+				if ( get_transient( self::VERIFY_TRANSIENT ) ) {
+					return;
+				}
+				set_transient( self::VERIFY_TRANSIENT, 1, 12 * HOUR_IN_SECONDS );
+				if ( as_next_scheduled_action( self::AS_HOOK ) ) {
+					return;
+				}
+			}
+
+			as_unschedule_all_actions( self::AS_HOOK );
+			as_schedule_recurring_action( time() + $interval, $interval, self::AS_HOOK );
+			update_option( self::INTERVAL_OPTION, $interval, false );
+		}
+
+		public static function unschedule() {
+			if ( function_exists( 'as_unschedule_all_actions' ) ) {
+				as_unschedule_all_actions( self::AS_HOOK );
+			}
+			delete_option( self::INTERVAL_OPTION );
+			delete_transient( self::VERIFY_TRANSIENT );
 		}
 
 		public function add_settings_field() {
@@ -40,10 +110,13 @@ if ( ! class_exists( 'CWG_Instock_Auto_Delete' ) ) {
 			<?php
 		}
 
+		/**
+		 * Runs on activation. The task itself is created by maybe_schedule()
+		 * on the next request, from the saved settings.
+		 */
 		public function register_schedule() {
-			if ( ! as_next_scheduled_action( 'cwg_delete_subscribers' ) ) {
-				as_schedule_recurring_action( time(), 300, 'cwg_delete_subscribers' );
-			}
+			delete_option( self::INTERVAL_OPTION );
+			delete_transient( self::VERIFY_TRANSIENT );
 		}
 
 

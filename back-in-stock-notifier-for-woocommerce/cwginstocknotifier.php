@@ -5,7 +5,7 @@
  * Plugin Name: Back In Stock Notifier for WooCommerce | WooCommerce Waitlist Pro
  * Plugin URI: https://propluginslab.io/shop/plugins/free-plugins/back-in-stock-notifier-for-woocommerce/
  * Description: Notify subscribed users when products back in stock
- * Version: 7.6.1
+ * Version: 7.6.2
  * Author: ProPluginsLab by CodeWooGeek
  * Requires at least: 5.3
  * Requires PHP: 7.4
@@ -62,7 +62,7 @@ if ( ! class_exists( 'CWG_Instock_Notifier' ) ) {
 		 *
 		 * @var string Version
 		 */
-		public $version = '7.6.1';
+		public $version = '7.6.2';
 
 		/**
 		 * Instance variable
@@ -459,6 +459,11 @@ if ( ! class_exists( 'CWG_Instock_Notifier' ) ) {
 			// Forget the stock check schedule so it is recreated on reactivation.
 			if ( class_exists( 'CWG_Instock_Third_Party_Support' ) ) {
 				CWG_Instock_Third_Party_Support::unschedule();
+			}
+
+			// Same for the auto delete schedule.
+			if ( class_exists( 'CWG_Instock_Auto_Delete' ) ) {
+				CWG_Instock_Auto_Delete::unschedule();
 			}
 
 			// Clear remote feed daily cron

@@ -2,6 +2,9 @@
 
 Full history. The most recent releases are also listed in readme.txt.
 
+= 7.6.2 2026-12-26 =
+* Fix: The cleanup task for old subscribers (cwg_delete_subscribers) now only runs while Auto Delete is turned on, so it no longer runs every 5 minutes for stores that do not use it. It now always follows the interval chosen under Troubleshoot Settings > Delete Subscriber Cron Recurrence, including after the plugin is deactivated and activated again, and it is recreated if it goes missing.
+
 = 7.6.1 2026-12-23 =
 * Security: Only shop managers and administrators can now open the subscriber list and the Estimate Stock Arrival entries, and use their bulk actions. Before, staff accounts with lower rights, such as contributors and authors, could see subscriber email addresses, send stock emails and change other content of the site. Please update.
 * Security: A signup is now always linked to the customer who is logged in. Before, a visitor could link a signup to another customer's account, which could show that customer's name in an email.

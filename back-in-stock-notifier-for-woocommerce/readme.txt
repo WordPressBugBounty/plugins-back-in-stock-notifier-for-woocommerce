@@ -5,7 +5,7 @@ Donate link: https://donate.stripe.com/cNi28r1PXfcY1kQawmaMU00
 Requires at least: 5.3
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 7.6.1
+Stable tag: 7.6.2
 License: GPL-3.0+
 License URI: https://www.gnu.org/licenses/gpl-3.0.txt
 
@@ -286,6 +286,9 @@ The plugin works without any external service. The services below are used only 
 
 == Changelog ==
 Older entries are in changelog.txt, included with the plugin.
+
+= 7.6.2 2026-12-26 =
+* Fix: The cleanup task for old subscribers (cwg_delete_subscribers) now only runs while Auto Delete is turned on, so it no longer runs every 5 minutes for stores that do not use it. It now always follows the interval chosen under Troubleshoot Settings > Delete Subscriber Cron Recurrence, including after the plugin is deactivated and activated again, and it is recreated if it goes missing.
 
 = 7.6.1 2026-12-23 =
 * Security: Only shop managers and administrators can now open the subscriber list and the Estimate Stock Arrival entries, and use their bulk actions. Before, staff accounts with lower rights, such as contributors and authors, could see subscriber email addresses, send stock emails and change other content of the site. Please update.
